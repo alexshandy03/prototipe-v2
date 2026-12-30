@@ -1,0 +1,2557 @@
+<!DOCTYPE html>
+<html lang="id" data-accent="blue" data-text="normal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Pocketa — Your Money, Your Control.</title>
+  <meta name="description" content="Pocketa: atur anggaran bulanan, catat pengeluaran, dan pantau sisa dana per kategori." />
+  <meta name="theme-color" content="#5AA9E1" id="metaThemeColor" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F2F7FC;
+      --surface: #FFFFFF;
+      --surface-2: #F7FAFD;
+      --primary: #5AA9E1;
+      --primary-strong: #2F7FBF;
+      --primary-soft: #E3F0FA;
+      --primary-softer: #F0F7FD;
+      --navy: #1F3A5A;
+      --ink: #1F3A5A;
+      --ink-muted: #5E7189;
+      --ink-subtle: #93A3B5;
+      --border: #DCE6F0;
+      --border-strong: #C5D4E3;
+      --gold: #E9BE6B;
+      --red: #E5534B;
+      --yellow: #E3AE1E;
+      --green: #36A874;
+      --danger: #D64545;
+      --radius-sm: 10px;
+      --radius: 12px;
+      --radius-lg: 16px;
+      --shadow-card: 0 1px 2px rgba(31, 58, 90, .04), 0 4px 14px rgba(31, 58, 90, .05);
+      --shadow-phone: 0 24px 60px rgba(31, 58, 90, .14), 0 4px 14px rgba(31, 58, 90, .06);
+      --font: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    :root[data-accent="mint"] {
+      --primary: #5CC0A0; --primary-strong: #2A8F70; --primary-soft: #DFF4EC; --primary-softer: #F0FAF6;
+      --bg: #F1F9F6; --surface-2: #F5FBF8; --border: #D2E9DF; --border-strong: #B6DBC9;
+      --navy: #1B4236; --ink: #1B4236; --ink-muted: #527368; --ink-subtle: #88A69B;
+    }
+    :root[data-accent="peach"] {
+      --primary: #F2A47A; --primary-strong: #C9663A; --primary-soft: #FCEADF; --primary-softer: #FEF5EF;
+      --bg: #FDF6F1; --surface-2: #FEF8F4; --border: #F0D9CB; --border-strong: #E4C0AA;
+      --navy: #4A291C; --ink: #4A291C; --ink-muted: #7F5B4B; --ink-subtle: #B08E7E;
+    }
+    :root[data-accent="lavender"] {
+      --primary: #A898DD; --primary-strong: #6F5CBA; --primary-soft: #ECE8F8; --primary-softer: #F6F4FC;
+      --bg: #F5F3FB; --surface-2: #F8F6FD; --border: #DDD7F0; --border-strong: #C8BDE4;
+      --navy: #2E244D; --ink: #2E244D; --ink-muted: #665B86; --ink-subtle: #9A90B8;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; min-height: 100vh; font-family: var(--font); background: var(--bg); color: var(--ink); display: flex; flex-direction: column; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--primary-strong); outline-offset: 2px; }
+    svg { flex-shrink: 0; }
+
+    /* ---------- Topbar ---------- */
+    .topbar { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark { width: 34px; height: 34px; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.05; }
+    .brand-name { font-size: 21px; font-weight: 900; color: var(--navy); letter-spacing: -.01em; }
+    .brand-tag { font-size: 11px; color: var(--ink-muted); font-weight: 600; }
+    .badge-proto { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: var(--primary-soft); color: var(--primary-strong); white-space: nowrap; }
+    .toolbar-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .step-pills { display: flex; background: color-mix(in srgb, var(--primary-soft) 70%, #fff); padding: 3px; border-radius: 11px; gap: 2px; flex-wrap: wrap; }
+    .step-pill { border: 0; background: transparent; color: var(--ink-muted); font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 8px; transition: all .15s; }
+    .step-pill:hover { color: var(--ink); background: rgba(255,255,255,.6); }
+    .step-pill.active { background: #fff; color: var(--primary-strong); box-shadow: 0 1px 3px rgba(31,58,90,.1); }
+    .tool-btn { border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 700; padding: 7px 12px; border-radius: 9px; display: inline-flex; align-items: center; gap: 6px; transition: all .15s; white-space: nowrap; }
+    .tool-btn:hover { background: var(--primary-softer); border-color: var(--primary); }
+    .tool-btn.active { background: var(--primary-strong); border-color: var(--primary-strong); color: #fff; }
+
+    /* ---------- Stage ---------- */
+    .stage { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 24px 20px 40px; }
+    .workspace-row { display: flex; align-items: flex-start; justify-content: center; gap: 28px; width: 100%; max-width: 1200px; }
+    .stage-single { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .stage-single.hidden { display: none; }
+    .screen-caption-top { font-size: 13px; font-weight: 700; color: var(--ink-subtle); }
+    .screen-caption-bottom { text-align: center; max-width: 360px; }
+    .cap-row { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+    .cap-num { width: 22px; height: 22px; border-radius: 50%; background: var(--primary-soft); color: var(--primary-strong); font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+    .cap-desc { font-size: 12.5px; color: var(--ink-muted); line-height: 1.45; }
+
+    .stage-overview { display: none; width: 100%; max-width: 1760px; gap: 22px; justify-content: center; flex-wrap: wrap; }
+    .stage-overview.visible { display: flex; }
+    .overview-col { display: flex; flex-direction: column; gap: 10px; cursor: pointer; }
+    .overview-col.active-col .phone-shell { box-shadow: 0 0 0 3px var(--primary), var(--shadow-phone); }
+
+    /* ---------- Phone ---------- */
+    .phone-shell { width: 360px; height: 720px; background: var(--surface); border: 3px solid var(--navy); border-radius: 40px; box-shadow: var(--shadow-phone); display: flex; flex-direction: column; overflow: hidden; position: relative; }
+    .status-bar { height: 36px; padding: 10px 24px 4px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; font-size: 12px; font-weight: 800; color: var(--ink); background: var(--surface); }
+    .status-icons { display: flex; align-items: center; gap: 5px; }
+    .phone-body { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; background: var(--surface); }
+    .screens { flex: 1; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+    :root[data-text="large"] .screens, :root[data-text="large"] .sheet { zoom: 1.08; }
+    .screen { display: none; flex-direction: column; height: 100%; overflow: hidden; }
+    .screen.active { display: flex; animation: fadeIn .18s ease-out; }
+    @keyframes fadeIn { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .screen-header { padding: 8px 18px 4px; display: flex; align-items: center; justify-content: space-between; min-height: 44px; flex-shrink: 0; gap: 8px; }
+    .screen-header .header-title { font-size: 16px; font-weight: 800; flex: 1; }
+    .icon-btn { width: 36px; height: 36px; border-radius: 10px; border: 0; background: transparent; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; padding: 0; transition: background .15s; }
+    .icon-btn:hover { background: var(--primary-softer); }
+    .icon-btn.sm { width: 32px; height: 32px; }
+    .icon-btn.soft { background: var(--primary-soft); color: var(--primary-strong); }
+    .step-counter { font-size: 12px; font-weight: 800; color: var(--primary-strong); background: var(--primary-soft); padding: 4px 10px; border-radius: 999px; }
+    .screen-scroll { flex: 1; overflow-y: auto; padding: 4px 20px 20px; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+    .screen-scroll::-webkit-scrollbar { width: 4px; }
+    .screen-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    .screen-title { font-size: 22px; font-weight: 900; color: var(--ink); margin: 4px 0 6px; letter-spacing: -.02em; line-height: 1.2; }
+    .screen-title.sm { font-size: 20px; margin: 0; }
+    .screen-subtitle { font-size: 13px; color: var(--ink-muted); line-height: 1.5; margin: 0 0 18px; }
+    .screen-footer { padding: 10px 20px 18px; flex-shrink: 0; background: var(--surface); border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent); }
+
+    /* ---------- Forms ---------- */
+    .field-group { margin-bottom: 18px; }
+    .field-label { display: block; font-size: 13px; font-weight: 800; color: var(--ink); margin-bottom: 7px; }
+    .field-label .muted, .muted { font-weight: 600; color: var(--ink-muted); }
+    .field-hint { font-size: 11.5px; color: var(--ink-subtle); margin-top: 6px; font-weight: 600; }
+    .input-wrap { display: flex; align-items: center; gap: 8px; border: 1.5px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); min-height: 46px; padding: 0 12px; transition: border-color .15s, box-shadow .15s; position: relative; }
+    .input-wrap:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent); }
+    .input-wrap.invalid { border-color: var(--danger); }
+    .adorn { font-size: 14px; font-weight: 800; color: var(--ink-muted); display: inline-flex; align-items: center; }
+    .input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 15px; font-weight: 700; color: var(--ink); height: 44px; padding: 0; }
+    .input::placeholder { color: var(--ink-subtle); font-weight: 600; }
+    .input-money { font-size: 17px; font-weight: 800; letter-spacing: .01em; }
+    .textarea { width: 100%; min-height: 84px; padding: 11px 13px; border: 1.5px solid var(--border-strong); border-radius: var(--radius); font-size: 13.5px; resize: none; outline: none; line-height: 1.45; background: var(--surface); }
+    .textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent); }
+    .select-native { flex: 1; min-width: 0; border: 0; background: transparent; font-size: 14px; font-weight: 700; outline: none; appearance: none; height: 44px; padding-right: 22px; cursor: pointer; }
+    .select-chevron { position: absolute; right: 12px; pointer-events: none; color: var(--ink-muted); display: flex; }
+    .inline-error { font-size: 12px; color: var(--danger); font-weight: 700; margin-top: 7px; display: none; }
+    .inline-error.visible { display: block; }
+
+    .btn-primary { width: 100%; height: 48px; border: 0; border-radius: var(--radius); background: var(--primary-strong); color: #fff; font-size: 15px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: filter .15s, transform .08s; }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-primary:active { transform: scale(.99); }
+    .btn-secondary { width: 100%; height: 44px; border: 1.5px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-secondary:hover { background: var(--primary-softer); }
+    .btn-danger-ghost { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, #fff); }
+    .btn-dashed { width: 100%; margin-top: 10px; height: 42px; border: 1.5px dashed var(--border-strong); border-radius: var(--radius); background: var(--primary-softer); color: var(--primary-strong); font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-dashed:hover { border-color: var(--primary); }
+    .link-btn { border: 0; background: transparent; color: var(--primary-strong); font-size: 12px; font-weight: 800; padding: 4px 2px; }
+    .chip-btn { border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; }
+    .chip-btn:hover { background: var(--primary-softer); border-color: var(--primary); }
+    .chip-btn.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-strong); }
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+    .segmented { display: flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 2px; }
+    .segmented button { flex: 1; border: 0; background: transparent; font-size: 12.5px; font-weight: 800; color: var(--ink-muted); padding: 7px 8px; border-radius: 8px; }
+    .segmented button.active { background: #fff; color: var(--primary-strong); box-shadow: 0 1px 3px rgba(31,58,90,.1); }
+    .segmented.sm button { font-size: 11.5px; padding: 5px 8px; }
+
+    /* ---------- Category chip / colors ---------- */
+    .cat-chip { --cat: var(--primary); width: 34px; height: 34px; border-radius: 10px; background: color-mix(in srgb, var(--cat) 20%, #fff); color: color-mix(in srgb, var(--cat) 65%, #1F3A5A); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .cat-chip.sm { width: 28px; height: 28px; border-radius: 8px; }
+    .cat-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+    /* ---------- Screen 1: checklist ---------- */
+    .checklist { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .check-row { display: flex; align-items: center; gap: 6px; }
+    .check-item { flex: 1; min-width: 0; display: flex; align-items: center; gap: 11px; padding: 9px 10px; border: 1.5px solid var(--border); border-radius: var(--radius); background: var(--surface); text-align: left; width: 100%; transition: all .12s; }
+    .check-item:hover { border-color: var(--primary); }
+    .check-item.checked { border-color: var(--primary); background: var(--primary-softer); }
+    .check-box { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--border-strong); background: #fff; display: inline-flex; align-items: center; justify-content: center; margin-left: auto; flex-shrink: 0; }
+    .check-item.checked .check-box { background: var(--primary-strong); border-color: var(--primary-strong); }
+    .check-label { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tag-custom { font-size: 10px; font-weight: 800; color: var(--primary-strong); background: var(--primary-soft); padding: 2px 6px; border-radius: 6px; flex-shrink: 0; }
+    .edit-cat-btn { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--ink-muted); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .edit-cat-btn:hover { background: var(--primary-softer); border-color: var(--primary); color: var(--primary-strong); }
+
+    /* ---------- Screen 2: allocation ---------- */
+    .alloc-summary { background: var(--primary-softer); border: 1.5px solid var(--primary-soft); border-radius: var(--radius-lg); padding: 14px 15px; margin-bottom: 12px; transition: all .2s; }
+    .alloc-summary.over { background: #FDF1F0; border-color: #F3C6C3; }
+    .alloc-summary.ok { background: #EEF8F2; border-color: #BFE3CE; }
+    .alloc-summary-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .sum-label { font-size: 12px; font-weight: 700; color: var(--ink-muted); margin-bottom: 2px; }
+    .sum-value { font-size: 19px; font-weight: 900; letter-spacing: -.01em; }
+    .sum-of { font-size: 13px; font-weight: 700; color: var(--ink-muted); }
+    .sum-status { font-size: 12.5px; font-weight: 800; margin-top: 8px; }
+    .status-dot { width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0; background: var(--ink-subtle); }
+    .alloc-controls { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .step-group { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .step-label { font-size: 12px; font-weight: 700; color: var(--ink-muted); white-space: nowrap; }
+    .alloc-list { display: flex; flex-direction: column; gap: 10px; }
+    .alloc-item { border: 1.5px solid var(--border); border-radius: var(--radius-lg); padding: 11px 12px; background: var(--surface); }
+    .alloc-item:focus-within { border-color: var(--primary); }
+    .alloc-item-top { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+    .alloc-name { font-size: 14px; font-weight: 800; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .alloc-share { font-size: 11.5px; font-weight: 800; color: var(--ink-muted); background: var(--surface-2); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+    .stepper { display: grid; grid-template-columns: 1fr 44px; gap: 8px; align-items: stretch; }
+    .step-stack { display: flex; flex-direction: column; gap: 5px; }
+    .step-btn { height: 29px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; line-height: 1; transition: all .12s; }
+    .step-btn.minus { background: #fff; border: 1.5px solid var(--border-strong); color: var(--ink-muted); }
+    .step-btn.minus:hover { border-color: var(--danger); color: var(--danger); background: #FDF3F2; }
+    .step-btn.plus { background: var(--primary-strong); border: 1.5px solid var(--primary-strong); color: #fff; }
+    .step-btn.plus:hover { filter: brightness(1.08); }
+    .stepper .input-wrap { min-height: 63px; }
+    .stepper .input { text-align: right; height: 61px; font-size: 17px; }
+    .alloc-item-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; min-height: 22px; }
+    .step-hint { font-size: 11px; color: var(--ink-subtle); font-weight: 700; }
+    .add-cat-box { margin-top: 4px; padding: 11px; border: 1.5px dashed var(--border-strong); border-radius: var(--radius-lg); background: var(--surface-2); }
+    .add-cat-title { font-size: 12px; font-weight: 800; color: var(--ink-muted); margin-bottom: 4px; }
+
+    /* ---------- Screen 3: home ---------- */
+    .home-header { padding: 8px 18px 4px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+    .hello { font-size: 12.5px; font-weight: 700; color: var(--ink-muted); }
+    .month-bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 0 10px; }
+    .month-center { display: flex; flex-direction: column; align-items: center; }
+    .month-label { font-size: 14.5px; font-weight: 800; }
+    .period-label { font-size: 11px; color: var(--ink-subtle); font-weight: 700; }
+    .summary-card { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-strong) 100%); color: #fff; border-radius: 18px; padding: 16px; margin-bottom: 14px; box-shadow: 0 10px 24px color-mix(in srgb, var(--primary) 30%, transparent); }
+    .summary-card .s-label { font-size: 12px; font-weight: 700; opacity: .9; }
+    .summary-card .s-total { font-size: 24px; font-weight: 900; letter-spacing: -.01em; margin: 2px 0 12px; }
+    .summary-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .summary-stat { background: rgba(255,255,255,.18); border-radius: 12px; padding: 9px 11px; }
+    .summary-stat .v { font-size: 15px; font-weight: 900; margin-top: 2px; }
+    .summary-bar-row { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 800; margin-bottom: 6px; }
+    .summary-card .bar { background: rgba(255,255,255,.3); }
+    .summary-help { font-size: 12px; font-weight: 600; opacity: .95; margin-top: 9px; line-height: 1.4; }
+    .summary-extra { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 11.5px; font-weight: 700; opacity: .95; margin-bottom: 10px; }
+    .summary-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .summary-action-btn { border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.2); color: #fff; font-size: 12px; font-weight: 800; padding: 8px 10px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background .15s; }
+    .summary-action-btn:hover { background: rgba(255,255,255,.3); }
+    .tx-amt.income { color: var(--green); }
+    .cat-chip.income { --cat: var(--green); }
+    .cat-grid { display: flex; flex-direction: column; }
+    .report-grid { display: flex; flex-direction: column; }
+    .desktop-sidebar { display: none; }
+    .bar { width: 100%; height: 8px; border-radius: 99px; background: #E7EEF5; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width .3s ease, background .2s; }
+    .alert-cta { background: #FDF1F0; border: 1px solid #F3C6C3; border-radius: var(--radius); padding: 10px 12px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; color: #8E2F2A; font-weight: 600; line-height: 1.35; }
+    .alert-cta button { border: 0; background: var(--primary-strong); color: #fff; font-size: 12px; font-weight: 800; padding: 7px 10px; border-radius: 8px; flex-shrink: 0; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 10px; }
+    .section-heading h3 { font-size: 15px; font-weight: 900; margin: 0; display: inline-flex; align-items: center; gap: 4px; }
+    .cat-card { --cat: var(--primary); width: 100%; border: 1.5px solid var(--border); border-radius: var(--radius-lg); padding: 12px; margin-bottom: 10px; background: var(--surface); display: flex; gap: 11px; text-align: left; transition: border-color .15s, box-shadow .15s; }
+    .cat-card:hover { border-color: var(--cat); box-shadow: var(--shadow-card); }
+    .cat-main { flex: 1; min-width: 0; }
+    .cat-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .cat-name { font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cat-pill { font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+    .cat-card .bar { margin: 8px 0 7px; }
+    .cat-meta { font-size: 11.5px; color: var(--ink-muted); font-weight: 600; }
+    .cat-remain { font-size: 12.5px; font-weight: 900; white-space: nowrap; }
+    .empty-state { text-align: center; padding: 28px 14px; border: 1.5px dashed var(--border-strong); border-radius: var(--radius-lg); background: var(--surface-2); }
+    .empty-state .t { font-size: 15px; font-weight: 800; margin: 10px 0 4px; }
+    .empty-state .d { font-size: 12.5px; color: var(--ink-muted); margin-bottom: 14px; line-height: 1.45; }
+
+    /* ---------- Screen 4: date ---------- */
+    .date-field { cursor: pointer; }
+    .date-input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 14.5px; font-weight: 700; height: 44px; cursor: pointer; color: var(--ink); }
+    .date-input::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .7; }
+
+    /* ---------- Screen 5 ---------- */
+    .info-banner { background: var(--primary-softer); border: 1px solid var(--primary-soft); border-radius: var(--radius); padding: 11px 12px; display: flex; gap: 10px; margin-bottom: 16px; font-size: 12.5px; line-height: 1.45; font-weight: 600; }
+    .info-banner svg { color: var(--primary-strong); margin-top: 1px; }
+    .swap-row { display: flex; justify-content: center; margin: -6px 0 6px; }
+    .preview-card { border: 1.5px solid var(--border); border-radius: var(--radius); padding: 10px 12px; background: var(--surface-2); font-size: 12.5px; display: none; }
+    .preview-card.visible { display: block; }
+    .preview-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; font-weight: 700; }
+    .preview-row .arrow { color: var(--ink-subtle); }
+    .preview-title { font-size: 11.5px; font-weight: 800; color: var(--ink-muted); margin-bottom: 2px; }
+
+    /* ---------- Screen 6: report ---------- */
+    .chart-card { border: 1.5px solid var(--border); border-radius: var(--radius-lg); padding: 14px; margin-bottom: 14px; background: var(--surface); }
+    .chart-wrap { display: flex; align-items: center; gap: 14px; }
+    .pie-box { position: relative; width: 132px; height: 132px; flex-shrink: 0; }
+    .pie { width: 100%; height: 100%; transform: rotate(0deg); }
+    .pie-seg { cursor: pointer; transition: opacity .15s, stroke-width .15s; }
+    .pie-seg.dim { opacity: .25; }
+    .pie-seg:hover { stroke-width: 8.5; }
+    .pie-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
+    .pie-center .l { font-size: 10px; font-weight: 700; color: var(--ink-muted); }
+    .pie-center .v { font-size: 12.5px; font-weight: 900; }
+    .legend { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .legend-item { display: flex; align-items: center; gap: 7px; border: 0; background: transparent; padding: 4px 6px; border-radius: 8px; text-align: left; width: 100%; }
+    .legend-item:hover, .legend-item.active { background: var(--surface-2); }
+    .legend-item.dim { opacity: .45; }
+    .legend-name { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .legend-pct { font-size: 11.5px; font-weight: 900; color: var(--ink-muted); }
+    .tabs { display: flex; gap: 4px; border-bottom: 1.5px solid var(--border); margin-bottom: 12px; }
+    .tab { border: 0; background: transparent; font-size: 13px; font-weight: 800; color: var(--ink-muted); padding: 9px 10px; border-bottom: 2.5px solid transparent; margin-bottom: -1.5px; }
+    .tab.active { color: var(--primary-strong); border-bottom-color: var(--primary-strong); }
+    .filter-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; background: var(--primary-soft); color: var(--primary-strong); border: 0; padding: 5px 10px; border-radius: 999px; margin-bottom: 10px; }
+    .tx-item { display: flex; align-items: center; gap: 10px; padding: 10px 11px; border: 1.5px solid var(--border); border-radius: var(--radius); margin-bottom: 8px; }
+    .tx-main { flex: 1; min-width: 0; }
+    .tx-title { font-size: 13px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tx-meta { font-size: 11.5px; color: var(--ink-muted); font-weight: 600; margin-top: 2px; }
+    .tx-amt { font-size: 13px; font-weight: 900; white-space: nowrap; }
+    .tx-del { border: 0; background: transparent; color: var(--ink-subtle); padding: 6px; border-radius: 8px; display: inline-flex; }
+    .tx-del:hover { color: var(--danger); background: #FDF1F0; }
+    .log-item { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .log-icon { width: 30px; height: 30px; border-radius: 9px; background: var(--primary-soft); color: var(--primary-strong); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .log-title { font-size: 13px; font-weight: 800; }
+    .log-detail { font-size: 12px; color: var(--ink-muted); font-weight: 600; line-height: 1.45; margin-top: 2px; }
+    .log-time { font-size: 11px; color: var(--ink-subtle); font-weight: 700; margin-top: 3px; }
+    .muted-empty { text-align: center; color: var(--ink-muted); font-size: 12.5px; font-weight: 600; padding: 18px 8px; background: var(--surface-2); border-radius: var(--radius); }
+
+    /* ---------- Screen 7/8: profile & settings ---------- */
+    .profile-card { background: var(--primary-softer); border: 1.5px solid var(--primary-soft); border-radius: var(--radius-lg); padding: 14px; display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .avatar { width: 48px; height: 48px; border-radius: 50%; color: #fff; font-weight: 900; font-size: 17px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .avatar.lg { width: 64px; height: 64px; font-size: 22px; }
+    .menu-title { font-size: 12px; font-weight: 800; color: var(--ink-subtle); text-transform: uppercase; letter-spacing: .06em; margin: 16px 2px 8px; }
+    .menu-list { display: flex; flex-direction: column; border: 1.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+    .menu-row { display: flex; align-items: center; gap: 11px; padding: 12px 13px; border: 0; border-bottom: 1px solid var(--border); background: var(--surface); text-align: left; width: 100%; font-size: 13.5px; font-weight: 700; }
+    .menu-row:last-child { border-bottom: 0; }
+    .menu-row:hover { background: var(--primary-softer); }
+    .menu-row .mi { width: 30px; height: 30px; border-radius: 9px; background: var(--primary-soft); color: var(--primary-strong); display: inline-flex; align-items: center; justify-content: center; }
+    .menu-row .ml { flex: 1; }
+    .menu-row .mr { color: var(--ink-subtle); display: inline-flex; }
+    .menu-row.danger { color: var(--danger); }
+    .menu-row.danger .mi { background: #FDF1F0; color: var(--danger); }
+    .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+    .swatch { width: 32px; height: 32px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--border-strong); padding: 0; display: inline-flex; align-items: center; justify-content: center; color: #fff; }
+    .swatch.active { box-shadow: 0 0 0 2.5px var(--ink); }
+    .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .theme-card { border: 1.5px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 9px 10px; display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 800; text-align: left; }
+    .theme-card.active { border-color: var(--ink); background: var(--surface-2); }
+    .theme-sw { width: 22px; height: 22px; border-radius: 7px; flex-shrink: 0; }
+    .select-wrap { position: relative; }
+
+    /* ---------- Login ---------- */
+    .login-scroll { display: flex; flex-direction: column; justify-content: center; padding-top: 18px; }
+    .login-hero { text-align: center; margin-bottom: 26px; }
+    .login-logo { width: 76px; height: 76px; }
+    .login-brand { font-size: 32px; font-weight: 900; color: var(--navy); letter-spacing: -.02em; margin-top: 6px; }
+    .login-tag { font-size: 13px; color: var(--ink-muted); font-weight: 700; letter-spacing: .04em; }
+    .login-form .field-group { margin-bottom: 14px; }
+    .demo-note { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; color: var(--ink-muted); font-weight: 600; background: var(--primary-softer); border-radius: var(--radius); padding: 10px 12px; margin-top: 14px; line-height: 1.45; }
+    .demo-note svg { color: var(--primary-strong); margin-top: 1px; }
+
+    /* ---------- Bottom nav ---------- */
+    .bottom-nav { height: 64px; border-top: 1px solid var(--border); background: var(--surface); display: none; grid-template-columns: repeat(4, 1fr); flex-shrink: 0; padding-bottom: env(safe-area-inset-bottom, 0); }
+    .bottom-nav.visible { display: grid; }
+    .nav-tab { border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--ink-subtle); font-size: 11px; font-weight: 800; position: relative; }
+    .nav-tab:hover { color: var(--ink); }
+    .nav-tab.active { color: var(--primary-strong); }
+    .nav-tab.active::before { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: var(--primary-strong); }
+    .nav-tab.add .nav-add { width: 38px; height: 38px; border-radius: 12px; background: var(--primary-strong); color: #fff; display: inline-flex; align-items: center; justify-content: center; margin-top: -6px; box-shadow: 0 6px 14px color-mix(in srgb, var(--primary-strong) 35%, transparent); }
+
+    /* ---------- Sheet ---------- */
+    .sheet-backdrop { position: absolute; inset: 0; background: rgba(20, 35, 55, .4); display: none; align-items: flex-end; z-index: 20; }
+    .sheet-backdrop.open { display: flex; }
+    .sheet { width: 100%; background: var(--surface); border-radius: 22px 22px 0 0; padding: 14px 20px 22px; box-shadow: 0 -10px 30px rgba(0,0,0,.14); max-height: 86%; overflow-y: auto; animation: slideUp .2s ease-out; }
+    @keyframes slideUp { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+    .sheet-handle { width: 40px; height: 4px; border-radius: 4px; background: var(--border-strong); margin: 0 auto 12px; }
+    .sheet-title { font-size: 17px; font-weight: 900; margin-bottom: 4px; }
+    .sheet-sub { font-size: 12.5px; color: var(--ink-muted); font-weight: 600; margin-bottom: 14px; line-height: 1.45; }
+    .sheet-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .icon-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+    .icon-opt { aspect-ratio: 1; border: 1.5px solid var(--border); border-radius: 10px; background: var(--surface); display: inline-flex; align-items: center; justify-content: center; color: var(--ink-muted); }
+    .icon-opt:hover { border-color: var(--primary); }
+    .icon-opt.active { border-color: var(--primary-strong); background: var(--primary-soft); color: var(--primary-strong); }
+    .cat-preview { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: var(--radius); background: var(--surface-2); margin-bottom: 14px; font-weight: 800; }
+    .legend-table { display: flex; flex-direction: column; gap: 8px; }
+    .legend-line { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; }
+    .legend-swatch { width: 30px; height: 10px; border-radius: 99px; }
+    .detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .detail-box { background: var(--surface-2); border-radius: var(--radius); padding: 9px; text-align: center; }
+    .detail-box .l { font-size: 11px; color: var(--ink-muted); font-weight: 700; }
+    .detail-box .v { font-size: 13px; font-weight: 900; margin-top: 2px; }
+    .manager-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+    .manager-row .n { flex: 1; font-size: 13.5px; font-weight: 800; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .picker-row { display: grid; grid-template-columns: 1fr 120px; gap: 10px; margin-bottom: 12px; }
+    .month-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 6px; }
+    .month-pill { border: 1.5px solid var(--border); background: var(--surface); border-radius: 10px; padding: 8px 6px; font-size: 12.5px; font-weight: 800; color: var(--ink); text-align: center; transition: all .12s; }
+    .month-pill:hover { border-color: var(--primary); background: var(--primary-softer); }
+    .month-pill.active { border-color: var(--primary-strong); background: var(--primary-soft); color: var(--primary-strong); }
+    .month-pill.today { box-shadow: inset 0 0 0 1px var(--primary); }
+
+    /* ---------- Onboarding ---------- */
+    .onboarding { position: absolute; inset: 0; z-index: 25; background: var(--surface); display: none; flex-direction: column; padding: 18px 22px 22px; }
+    .onboarding.open { display: flex; }
+    .ob-skip { align-self: flex-end; }
+    .ob-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; }
+    .ob-illus { width: 150px; height: 150px; border-radius: 40px; background: var(--primary-soft); color: var(--primary-strong); display: flex; align-items: center; justify-content: center; }
+    .ob-title { font-size: 21px; font-weight: 900; margin-top: 10px; }
+    .ob-desc { font-size: 13.5px; color: var(--ink-muted); line-height: 1.55; font-weight: 600; max-width: 280px; }
+    .ob-dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 16px; }
+    .ob-dot { width: 8px; height: 8px; border-radius: 99px; background: var(--border-strong); transition: all .2s; }
+    .ob-dot.active { width: 22px; background: var(--primary-strong); }
+
+    /* ---------- Toast ---------- */
+    .phone-toast { position: absolute; left: 16px; right: 16px; bottom: 78px; background: var(--navy); color: #fff; font-size: 12.5px; font-weight: 700; padding: 11px 14px; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,.2); opacity: 0; pointer-events: none; transform: translateY(8px); transition: all .2s; z-index: 30; text-align: center; line-height: 1.35; }
+    .phone-toast.show { opacity: 1; transform: none; }
+
+    /* ---------- Responsive & Desktop App Layout ---------- */
+    @media (min-width: 1024px) {
+      body:not(.force-mobile) .stage { padding: 18px 24px 28px; align-items: stretch; }
+      body:not(.force-mobile) .workspace-row { max-width: 1280px; margin: 0 auto; align-items: stretch; justify-content: flex-start; gap: 22px; }
+      body:not(.force-mobile) .desktop-sidebar { display: flex; flex-direction: column; width: 244px; flex-shrink: 0; background: var(--surface); border: 1.5px solid var(--border); border-radius: 20px; padding: 18px 14px; box-shadow: var(--shadow-card); position: sticky; top: 76px; max-height: calc(100dvh - 100px); }
+      body:not(.force-mobile) .desktop-sidebar.hidden { display: none; }
+      body:not(.force-mobile) .sb-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 14px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+      body:not(.force-mobile) .sb-nav { display: flex; flex-direction: column; gap: 4px; flex: 1; overflow-y: auto; }
+      body:not(.force-mobile) .sb-item { border: 0; background: transparent; color: var(--ink-muted); font-size: 13.5px; font-weight: 700; padding: 10px 12px; border-radius: 11px; display: flex; align-items: center; gap: 10px; text-align: left; width: 100%; transition: all .14s; }
+      body:not(.force-mobile) .sb-item:hover { background: var(--primary-softer); color: var(--ink); }
+      body:not(.force-mobile) .sb-item.active { background: var(--primary-soft); color: var(--primary-strong); font-weight: 800; }
+      body:not(.force-mobile) .sb-item.danger { color: var(--danger); }
+      body:not(.force-mobile) .sb-item.danger:hover { background: #FDF1F0; }
+      body:not(.force-mobile) .sb-foot { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+      body:not(.force-mobile) .sb-user { display: flex; align-items: center; gap: 9px; padding: 6px 8px; }
+      body:not(.force-mobile) .sb-user .avatar { width: 34px; height: 34px; font-size: 13px; }
+      body:not(.force-mobile) .stage-single { flex: 1; min-width: 0; align-items: stretch; }
+      body:not(.force-mobile) .screen-caption-top, body:not(.force-mobile) .screen-caption-bottom { display: none; }
+      body:not(.force-mobile) .phone-shell { width: 100%; height: calc(100dvh - 100px); min-height: 620px; border: 1.5px solid var(--border); border-radius: 22px; box-shadow: var(--shadow-card); }
+      body:not(.force-mobile) .status-bar { display: none; }
+      body:not(.force-mobile) .bottom-nav { display: none !important; }
+      body:not(.force-mobile) .screen-header, body:not(.force-mobile) .home-header { padding: 16px 28px 8px; }
+      body:not(.force-mobile) .screen-scroll { padding: 8px 28px 24px; }
+      body:not(.force-mobile) .screen-footer { padding: 12px 28px 20px; display: flex; justify-content: flex-end; }
+      body:not(.force-mobile) .screen-footer .btn-primary { max-width: 280px; }
+      body:not(.force-mobile) .cat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      body:not(.force-mobile) .cat-grid .cat-card { margin-bottom: 0; }
+      body:not(.force-mobile) .alloc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      body:not(.force-mobile) .add-cat-box { grid-column: 1 / -1; }
+      body:not(.force-mobile) .checklist { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      body:not(.force-mobile) .report-grid { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; }
+      body:not(.force-mobile) .login-scroll { max-width: 440px; margin: 0 auto; width: 100%; }
+      body:not(.force-mobile) .sheet-backdrop { align-items: center; justify-content: center; padding: 20px; }
+      body:not(.force-mobile) .sheet { max-width: 480px; border-radius: 22px; }
+      body:not(.force-mobile) .onboarding { padding: 36px; }
+      body:not(.force-mobile) .step-pills { display: none; }
+      body:not(.force-mobile) .phone-toast { left: auto; right: 24px; bottom: 24px; max-width: 360px; }
+    }
+    @media (max-width: 1023px) {
+      .workspace-row { flex-direction: column; align-items: center; }
+      #toggleLayoutBtn { display: none; }
+    }
+    @media (max-width: 900px) {
+      .step-pills { order: 3; width: 100%; justify-content: center; }
+      .toolbar-controls { width: 100%; justify-content: center; }
+      .topbar { justify-content: center; }
+    }
+    @media (max-width: 640px) {
+      .topbar { padding: 8px 12px; gap: 8px; justify-content: space-between; flex-wrap: nowrap; }
+      .brand-tag, .badge-proto, .step-pills, .tool-btn .lbl { display: none; }
+      .brand-mark { width: 28px; height: 28px; }
+      .brand-name { font-size: 18px; }
+      .toolbar-controls { width: auto; flex-wrap: nowrap; gap: 6px; }
+      .tool-btn { padding: 8px 9px; }
+      .stage { padding: 0 0 24px; }
+      .workspace-row { gap: 16px; }
+      .stage-single { width: 100%; gap: 0; }
+      .screen-caption-top, .screen-caption-bottom { display: none; }
+      .phone-shell { width: 100%; height: calc(100dvh - 53px); border: 0; border-radius: 0; box-shadow: none; }
+      .status-bar { display: none; }
+      .chart-wrap { gap: 10px; }
+      .pie-box { width: 116px; height: 116px; }
+    }
+    @media (max-width: 360px) {
+      .screen-scroll { padding-left: 16px; padding-right: 16px; }
+      .icon-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M22 6h17a17 17 0 0 1 0 34h-9.5l-4 14.6a3 3 0 0 1-2.9 2.2h-8.2a2.2 2.2 0 0 1-2.1-2.8z" fill="#5AA9E1"/><g transform="rotate(-9 38 23)"><rect x="24.5" y="14.5" width="25" height="16.5" rx="3.2" fill="#fff"/><rect x="26.5" y="15.6" width="23" height="14.6" rx="3" fill="#E9BE6B"/><circle cx="43.6" cy="22.6" r="2" fill="#fff"/></g></svg>
+      <div class="brand-text">
+        <span class="brand-name">Pocketa</span>
+        <span class="brand-tag">Your Money, Your Control.</span>
+      </div>
+      <span class="badge-proto">Prototipe v2</span>
+    </div>
+    <div class="toolbar-controls">
+      <div class="step-pills" id="stepPills" aria-label="Navigasi Layar">
+        <button class="step-pill" data-goto="0">00 Login</button>
+        <button class="step-pill active" data-goto="1">01 Setup</button>
+        <button class="step-pill" data-goto="2">02 Alokasi</button>
+        <button class="step-pill" data-goto="3">03 Beranda</button>
+        <button class="step-pill" data-goto="4">04 Pengeluaran</button>
+        <button class="step-pill" data-goto="5">05 Sesuaikan</button>
+      </div>
+      <button class="tool-btn" id="toggleLayoutBtn" title="Ganti antara tampilan desktop dan preview mobile">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <span class="lbl" id="layoutBtnText">Preview Mobile</span>
+      </button>
+      <button class="tool-btn" id="toggleOverviewBtn" title="Lihat semua layar sejajar">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span class="lbl" id="overviewBtnText">Lihat Semua Layar</span>
+      </button>
+      <button class="tool-btn" id="resetBtn" title="Reset data simulasi">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        <span class="lbl">Reset</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="workspace-row">
+      <aside class="desktop-sidebar" id="desktopSidebar" aria-label="Menu Desktop"></aside>
+      <section class="stage-single" id="stageSingle">
+        <div class="screen-caption-top" id="captionTop">01 · Monthly budget setup</div>
+
+        <div class="phone-shell" id="mainPhone">
+          <div class="status-bar">
+            <span id="statusClock">9:41</span>
+            <div class="status-icons">
+              <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><rect x="0" y="7" width="2.5" height="4" rx=".6"/><rect x="3.5" y="5" width="2.5" height="6" rx=".6"/><rect x="7" y="2.5" width="2.5" height="8.5" rx=".6"/><rect x="10.5" y="0" width="2.5" height="11" rx=".6"/></svg>
+              <svg width="21" height="11" viewBox="0 0 24 12" fill="none"><rect x="1" y="1" width="19" height="10" rx="2.2" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="3" width="15" height="6" rx="1" fill="currentColor"/></svg>
+            </div>
+          </div>
+
+          <div class="phone-body" id="phoneBody">
+            <div class="screens">
+
+              <!-- SCREEN 0: LOGIN -->
+              <section class="screen" data-screen="0">
+                <div class="screen-scroll login-scroll">
+                  <div class="login-hero">
+                    <svg class="login-logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M22 6h17a17 17 0 0 1 0 34h-9.5l-4 14.6a3 3 0 0 1-2.9 2.2h-8.2a2.2 2.2 0 0 1-2.1-2.8z" fill="#5AA9E1"/><g transform="rotate(-9 38 23)"><rect x="24.5" y="14.5" width="25" height="16.5" rx="3.2" fill="#fff"/><rect x="26.5" y="15.6" width="23" height="14.6" rx="3" fill="#E9BE6B"/><circle cx="43.6" cy="22.6" r="2" fill="#fff"/></g></svg>
+                    <div class="login-brand">Pocketa</div>
+                    <div class="login-tag">Your Money, Your Control.</div>
+                  </div>
+                  <form class="login-form" id="loginForm" novalidate>
+                    <div class="field-group">
+                      <label class="field-label" for="loginUser">Username</label>
+                      <div class="input-wrap">
+                        <span class="adorn" data-icon="user"></span>
+                        <input class="input" id="loginUser" autocomplete="username" placeholder="mis. shandy" />
+                      </div>
+                    </div>
+                    <div class="field-group">
+                      <label class="field-label" for="loginPass">Password</label>
+                      <div class="input-wrap">
+                        <span class="adorn" data-icon="lock"></span>
+                        <input class="input" id="loginPass" type="password" autocomplete="current-password" placeholder="••••••" />
+                        <button type="button" class="icon-btn sm" data-action="toggle-pass" aria-label="Tampilkan password" data-icon="eye"></button>
+                      </div>
+                    </div>
+                    <div class="inline-error" id="loginError"></div>
+                    <button type="submit" class="btn-primary" style="margin-top:6px;">Masuk</button>
+                    <div class="demo-note"><span data-icon="info"></span><span><strong>Mode demo:</strong> username &amp; password apa saja bisa dipakai untuk masuk.</span></div>
+                  </form>
+                </div>
+              </section>
+
+              <!-- SCREEN 1: SETUP -->
+              <section class="screen" data-screen="1">
+                <div class="screen-header">
+                  <button class="icon-btn" data-action="back-s1" aria-label="Kembali" data-icon="chevL"></button>
+                  <span class="step-counter">1/5</span>
+                </div>
+                <div class="screen-scroll">
+                  <h1 class="screen-title">Buat Anggaran Bulanan</h1>
+                  <p class="screen-subtitle">Masukkan total uang yang kamu miliki untuk satu bulan, lalu pilih kategori kebutuhanmu.</p>
+                  <div class="field-group">
+                    <label class="field-label" for="totalBudgetInput">Total Dana Bulanan</label>
+                    <div class="input-wrap">
+                      <span class="adorn">Rp</span>
+                      <input class="input input-money" id="totalBudgetInput" inputmode="numeric" autocomplete="off" placeholder="0" data-money />
+                    </div>
+                    <div class="field-hint">Boleh diketik 4000000 atau 4.000.000</div>
+                    <div class="inline-error" id="s1Error"></div>
+                    <button type="button" class="btn-dashed" data-action="open-carryover" style="margin-top:10px;"><span data-icon="plus"></span> Masukkan Sisa Bulan Lalu</button>
+                  </div>
+                  <div class="field-group">
+                    <span class="field-label">Pilih kategori <span class="muted">(bisa diubah nanti)</span></span>
+                    <div class="checklist" id="s1Checklist"></div>
+                    <button class="btn-dashed" data-action="new-cat" data-ctx="setup"><span data-icon="plus"></span> Kategori Baru</button>
+                  </div>
+                </div>
+                <div class="screen-footer">
+                  <button class="btn-primary" id="s1NextBtn" data-action="s1-next">Lanjut</button>
+                </div>
+              </section>
+
+              <!-- SCREEN 2: ALLOCATION -->
+              <section class="screen" data-screen="2">
+                <div class="screen-header">
+                  <button class="icon-btn" data-action="back-s2" aria-label="Kembali" data-icon="chevL"></button>
+                  <span class="step-counter">2/5</span>
+                </div>
+                <div class="screen-scroll">
+                  <h1 class="screen-title">Atur Alokasi Anggaran</h1>
+                  <p class="screen-subtitle" id="s2Subtitle">Bagi dana ke setiap kategori.</p>
+                  <div class="alloc-summary" id="s2Summary">
+                    <div class="alloc-summary-top">
+                      <div>
+                        <div class="sum-label">Total dialokasikan</div>
+                        <div class="sum-value"><span id="s2AllocatedText">Rp 0</span> <span class="sum-of">dari <span id="s2TotalText">Rp 0</span></span></div>
+                      </div>
+                      <span class="status-dot" id="s2StatusIcon"></span>
+                    </div>
+                    <div class="bar"><div class="bar-fill" id="s2Bar" style="width:0%"></div></div>
+                    <div class="sum-status" id="s2StatusText"></div>
+                  </div>
+                  <div class="alloc-controls">
+                    <div class="segmented" role="group" aria-label="Mode input alokasi">
+                      <button data-action="set-alloc-mode" data-mode="rp" class="active">Nominal (Rp)</button>
+                      <button data-action="set-alloc-mode" data-mode="pct">Persen (%)</button>
+                    </div>
+                    <div class="step-group" id="s2StepGroup"></div>
+                  </div>
+                  <div class="alloc-list" id="s2AllocList"></div>
+                  <div class="inline-error" id="s2Error"></div>
+                </div>
+                <div class="screen-footer">
+                  <button class="btn-primary" id="s2SaveBtn" data-action="s2-save">Simpan Alokasi</button>
+                </div>
+              </section>
+
+              <!-- SCREEN 3: HOME -->
+              <section class="screen" data-screen="3">
+                <div class="home-header">
+                  <div>
+                    <div class="hello" id="s3Hello">Halo 👋</div>
+                    <div class="screen-title sm">Beranda</div>
+                  </div>
+                  <button class="icon-btn soft" data-action="open-month-picker" aria-label="Pilih periode" title="Pilih periode" data-icon="cal"></button>
+                </div>
+                <div class="screen-scroll">
+                  <div class="month-bar">
+                    <button class="icon-btn sm" data-action="month-prev" aria-label="Periode sebelumnya" data-icon="chevL"></button>
+                    <div class="month-center"><span class="month-label" id="s3MonthLabel"></span><span class="period-label" id="s3PeriodLabel"></span></div>
+                    <button class="icon-btn sm" data-action="month-next" aria-label="Periode berikutnya" data-icon="chevR"></button>
+                  </div>
+                  <div id="s3Body"></div>
+                </div>
+              </section>
+
+              <!-- SCREEN 4: ADD EXPENSE / INCOME -->
+              <section class="screen" data-screen="4">
+                <div class="screen-header">
+                  <button class="icon-btn" data-action="back" aria-label="Kembali" data-icon="chevL"></button>
+                  <span class="step-counter">4/5</span>
+                </div>
+                <div class="screen-scroll">
+                  <h1 class="screen-title" id="s4Title" style="margin-bottom:12px;">Tambah Pengeluaran</h1>
+                  <div class="segmented" style="margin-bottom:16px;" role="group" aria-label="Jenis transaksi">
+                    <button type="button" data-action="set-tx-type" data-type="income">Pemasukan</button>
+                    <button type="button" data-action="set-tx-type" data-type="expense" class="active">Pengeluaran</button>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="expenseAmountInput">Jumlah</label>
+                    <div class="input-wrap">
+                      <span class="adorn">Rp</span>
+                      <input class="input input-money" id="expenseAmountInput" inputmode="numeric" autocomplete="off" placeholder="0" data-money />
+                    </div>
+                  </div>
+                  <div class="field-group" id="s4CategoryGroup">
+                    <label class="field-label" for="expenseCategorySelect">Kategori</label>
+                    <div class="input-wrap select-wrap">
+                      <span class="cat-chip sm" id="expenseCategoryIcon"></span>
+                      <select class="select-native" id="expenseCategorySelect"></select>
+                      <span class="select-chevron" data-icon="chevD"></span>
+                    </div>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="expenseDatePicker">Tanggal</label>
+                    <div class="input-wrap date-field" data-action="open-date" id="expenseDateTrigger">
+                      <span class="adorn" data-icon="cal"></span>
+                      <input type="date" class="date-input" id="expenseDatePicker" />
+                    </div>
+                    <div class="quick-chips">
+                      <button class="chip-btn" data-action="date-today">Hari ini</button>
+                      <button class="chip-btn" data-action="date-yesterday">Kemarin</button>
+                      <button class="chip-btn" data-action="open-date"><span data-icon="cal"></span> Pilih tanggal</button>
+                    </div>
+                    <div class="field-hint" id="expenseDateText"></div>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="expenseNoteInput" id="s4NoteLabel">Catatan <span class="muted">(opsional)</span></label>
+                    <textarea class="textarea" id="expenseNoteInput" maxlength="80" placeholder="Contoh: Makan siang di kampus"></textarea>
+                  </div>
+                  <div class="inline-error" id="s4Error"></div>
+                </div>
+                <div class="screen-footer">
+                  <button class="btn-primary" id="s4SaveBtn" data-action="s4-save">Simpan</button>
+                </div>
+              </section>
+
+              <!-- SCREEN 5: ADJUST -->
+              <section class="screen" data-screen="5">
+                <div class="screen-header">
+                  <button class="icon-btn" data-action="back" aria-label="Kembali" data-icon="chevL"></button>
+                  <span class="step-counter">5/5</span>
+                </div>
+                <div class="screen-scroll">
+                  <h1 class="screen-title">Sesuaikan Anggaran</h1>
+                  <p class="screen-subtitle">Pindahkan sisa dana antar kategori jika ada kebutuhan tak terduga.</p>
+                  <div class="info-banner"><span data-icon="info"></span><div id="s5BannerText">Pilih kategori asal dan tujuan.</div></div>
+                  <div class="field-group" style="margin-bottom:10px;">
+                    <label class="field-label" for="adjFromSelect">Dari Kategori</label>
+                    <div class="input-wrap select-wrap">
+                      <span class="cat-chip sm" id="adjFromIcon"></span>
+                      <select class="select-native" id="adjFromSelect"></select>
+                      <span class="select-chevron" data-icon="chevD"></span>
+                    </div>
+                  </div>
+                  <div class="swap-row"><button class="icon-btn sm soft" data-action="adj-swap" aria-label="Tukar asal dan tujuan" title="Tukar" data-icon="swap"></button></div>
+                  <div class="field-group">
+                    <label class="field-label" for="adjToSelect">Ke Kategori</label>
+                    <div class="input-wrap select-wrap">
+                      <span class="cat-chip sm" id="adjToIcon"></span>
+                      <select class="select-native" id="adjToSelect"></select>
+                      <span class="select-chevron" data-icon="chevD"></span>
+                    </div>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="adjAmountInput">Jumlah yang dipindahkan</label>
+                    <div class="stepper">
+                      <div class="input-wrap"><span class="adorn">Rp</span><input class="input input-money" id="adjAmountInput" inputmode="numeric" autocomplete="off" placeholder="0" data-money /></div>
+                      <div class="step-stack">
+                        <button class="step-btn plus" data-action="adj-step" data-dir="1" aria-label="Tambah 50rb" title="Tambah 50rb">+</button>
+                        <button class="step-btn minus" data-action="adj-step" data-dir="-1" aria-label="Kurangi 50rb" title="Kurangi 50rb">−</button>
+                      </div>
+                    </div>
+                    <div class="field-hint">Tombol + di atas untuk menambah, − di bawah untuk mengurangi 50rb</div>
+                  </div>
+                  <div class="preview-card" id="adjPreview"></div>
+                  <div class="inline-error" id="s5Error"></div>
+                </div>
+                <div class="screen-footer">
+                  <button class="btn-primary" id="s5ApplyBtn" data-action="s5-apply">Terapkan Perubahan</button>
+                </div>
+              </section>
+
+              <!-- SCREEN 6: REPORT -->
+              <section class="screen" data-screen="6">
+                <div class="home-header">
+                  <div class="screen-title sm">Laporan</div>
+                  <button class="chip-btn" data-action="go" data-to="5"><span data-icon="swap"></span> Sesuaikan</button>
+                </div>
+                <div class="screen-scroll">
+                  <div class="month-bar">
+                    <button class="icon-btn sm" data-action="month-prev" aria-label="Periode sebelumnya" data-icon="chevL"></button>
+                    <div class="month-center"><span class="month-label" id="s6MonthLabel"></span><span class="period-label" id="s6PeriodLabel"></span></div>
+                    <button class="icon-btn sm" data-action="month-next" aria-label="Periode berikutnya" data-icon="chevR"></button>
+                  </div>
+                  <div id="s6Body"></div>
+                </div>
+              </section>
+
+              <!-- SCREEN 7: PROFILE -->
+              <section class="screen" data-screen="7">
+                <div class="home-header"><div class="screen-title sm">Profil</div></div>
+                <div class="screen-scroll" id="s7Body"></div>
+              </section>
+
+              <!-- SCREEN 8: USER SETTINGS -->
+              <section class="screen" data-screen="8">
+                <div class="screen-header">
+                  <button class="icon-btn" data-action="go" data-to="7" aria-label="Kembali ke Profil" data-icon="chevL"></button>
+                  <span class="header-title">Pengaturan Pengguna</span>
+                </div>
+                <div class="screen-scroll" id="s8Body"></div>
+                <div class="screen-footer">
+                  <button class="btn-primary" data-action="save-settings">Simpan Pengaturan</button>
+                </div>
+              </section>
+            </div>
+
+            <nav class="bottom-nav" id="bottomNav" aria-label="Navigasi utama">
+              <button class="nav-tab" data-action="go" data-to="3" data-tab="3"><span data-icon="home"></span><span>Beranda</span></button>
+              <button class="nav-tab add" data-action="go" data-to="4" data-tab="4"><span class="nav-add" data-icon="plus"></span><span>Tambah</span></button>
+              <button class="nav-tab" data-action="go" data-to="6" data-tab="6"><span data-icon="chart"></span><span>Laporan</span></button>
+              <button class="nav-tab" data-action="go" data-to="7" data-tab="7"><span data-icon="user"></span><span>Profil</span></button>
+            </nav>
+
+            <div class="sheet-backdrop" id="sheetBackdrop"><div class="sheet" id="sheetContent" role="dialog" aria-modal="true"></div></div>
+            <div class="onboarding" id="onboarding" role="dialog" aria-modal="true" aria-label="Pengenalan Pocketa"></div>
+            <div class="phone-toast" id="phoneToast" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="screen-caption-bottom" id="captionBottom"></div>
+      </section>
+    </div>
+
+    <section class="stage-overview" id="stageOverview"></section>
+  </main>
+
+  <script>
+  (function () {
+    "use strict";
+
+    /* =========================================================
+       Constants & helpers
+       ========================================================= */
+    const LS_KEY = "pocketa.v2";
+    const $ = (id) => document.getElementById(id);
+    const phone = $("mainPhone");
+
+    const TODAY = new Date();
+    const pad2 = (n) => String(n).padStart(2, "0");
+    const toISO = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    const TODAY_ISO = toISO(TODAY);
+    const YESTERDAY_ISO = toISO(new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() - 1));
+
+    const MONTH_NAMES = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+    const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+    const DAY_NAMES = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    const YEAR_START = TODAY.getFullYear() - 1;
+    const YEAR_END = TODAY.getFullYear() + 10;
+    const YEARS = Array.from({ length: YEAR_END - YEAR_START + 1 }, (_, i) => YEAR_START + i);
+    const MONTHS = [];
+    YEARS.forEach((y) => {
+      MONTH_NAMES.forEach((name, m) => {
+        MONTHS.push({ y, m, label: `${name} ${y}` });
+      });
+    });
+    const findMonthIndex = (y, m) => Math.max(0, MONTHS.findIndex((x) => x.y === y && x.m === m));
+    const CURRENT_MONTH_INDEX = findMonthIndex(TODAY.getFullYear(), TODAY.getMonth());
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function formatNum(n) { return Math.round(Number(n) || 0).toLocaleString("id-ID"); }
+    function formatRp(n) {
+      const v = Math.round(Number(n) || 0);
+      return (v < 0 ? "-" : "") + "Rp " + Math.abs(v).toLocaleString("id-ID");
+    }
+    /** Reads 400000, 400.000, Rp 400.000, 400,000, Rp400.000,50, 400rb, 4jt → integer rupiah */
+    function parseRp(str) {
+      let s = String(str ?? "").toLowerCase().replace(/rp/g, "").replace(/\s/g, "");
+      if (!s) return 0;
+      const short = s.match(/^(\d+(?:[.,]\d+)?)(jt|juta|rb|ribu|k)$/);
+      if (short) {
+        const num = parseFloat(short[1].replace(",", "."));
+        const mult = short[2] === "jt" || short[2] === "juta" ? 1e6 : 1e3;
+        return Math.round(num * mult);
+      }
+      if (/,\d{1,2}$/.test(s)) s = s.replace(/,\d{1,2}$/, "");
+      else if (/\.\d{1,2}$/.test(s) && s.includes(",")) s = s.replace(/\.\d{1,2}$/, "");
+      const digits = s.replace(/\D/g, "");
+      return digits ? Math.min(parseInt(digits, 10), 999999999999) : 0;
+    }
+    function formatShortDate(iso) {
+      if (!iso) return "";
+      const [y, m, d] = iso.split("-").map(Number);
+      return `${d} ${MONTH_SHORT[m - 1]} ${y}`;
+    }
+    function formatLongDate(iso) {
+      if (!iso) return "";
+      const [y, m, d] = iso.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      return `${DAY_NAMES[dt.getDay()]}, ${d} ${MONTH_NAMES[m - 1]} ${y}`;
+    }
+    function formatTime(ts) {
+      const d = new Date(ts);
+      return `${d.getDate()} ${MONTH_SHORT[d.getMonth()]} ${d.getFullYear()} · ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    }
+    const clone = (o) => JSON.parse(JSON.stringify(o));
+
+    /* =========================================================
+       Icons
+       ========================================================= */
+    const CAT_ICONS = {
+      makan: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>',
+      snack: '<path d="M12 2a4 4 0 0 1 4 4v2H8V6a4 4 0 0 1 4-4z"/><rect x="5" y="8" width="14" height="12" rx="3"/><line x1="9" y1="13" x2="15" y2="13"/>',
+      kopi: '<path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/>',
+      transportasi: '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+      bensin: '<path d="M3 22V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v17"/><path d="M3 10h10"/><path d="M13 7h2l3 3v7a2 2 0 0 1-2 2h-1"/><path d="M2 22h12"/>',
+      pesawat: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+      kuliah: '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+      buku: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+      kerja: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="2" y1="13" x2="22" y2="13"/>',
+      hiburan: '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/>',
+      game: '<rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="11" r="1"/><circle cx="17.5" cy="13" r="1"/>',
+      musik: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+      film: '<rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/>',
+      kamera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+      tabungan: '<path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/>',
+      investasi: '<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>',
+      darurat: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>',
+      donasi: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',
+      belanja: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+      pakaian: '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+      skincare: '<path d="M12 2.7 17.7 8.4a8 8 0 1 1-11.3 0z"/>',
+      kesehatan: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/><path d="M8 12h2l1-2 2 4 1-2h2"/>',
+      olahraga: '<path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/>',
+      pulsa: '<rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>',
+      langganan: '<path d="M21 12a9 9 0 0 1-9 9m9-9a9 9 0 0 0-9-9m9 9H3m9 9a9 9 0 0 1-9-9m9 9c1.66 0 3-4.03 3-9s-1.34-9-3-9m0 18c-1.66 0-3-4.03-3-9s1.34-9 3-9"/>',
+      listrik: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+      rumah: '<path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+      hadiah: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+      hewan: '<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.05Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10z"/>',
+      lainnya: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/>'
+    };
+    const CAT_ICON_LABELS = {
+      makan: "Makan", snack: "Snack", kopi: "Kopi", transportasi: "Transport", bensin: "Bensin", pesawat: "Travel",
+      kuliah: "Kuliah", buku: "Buku", kerja: "Kerja", hiburan: "Hiburan", game: "Game", musik: "Musik",
+      film: "Film", kamera: "Hobi/Foto", tabungan: "Tabungan", investasi: "Investasi", darurat: "Darurat", donasi: "Donasi",
+      belanja: "Belanja", pakaian: "Pakaian", skincare: "Skincare", kesehatan: "Kesehatan", olahraga: "Olahraga", pulsa: "Pulsa",
+      langganan: "Langganan", listrik: "Listrik", rumah: "Rumah/Kos", hadiah: "Hadiah", hewan: "Hewan", lainnya: "Lainnya"
+    };
+    const UI_ICONS = {
+      chevL: '<polyline points="15 18 9 12 15 6"/>',
+      chevR: '<polyline points="9 18 15 12 9 6"/>',
+      chevD: '<polyline points="6 9 12 15 18 9"/>',
+      cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+      info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+      check: '<polyline points="20 6 9 17 4 12"/>',
+      plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+      home: '<path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+      chart: '<path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>',
+      user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+      lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+      eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+      eyeOff: '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>',
+      trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
+      edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+      swap: '<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+      settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+      tag: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/>',
+      sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+      wallet: '<path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',
+      sparkle: '<path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"/>',
+      refresh: '<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',
+      logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+      alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+      x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+      pie: '<path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>'
+    };
+    function svg(paths, size = 18, sw = 2) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+    }
+    const ui = (name, size = 18, sw = 2) => svg(UI_ICONS[name] || "", size, sw);
+    const catIconSvg = (iconKey, size = 17) => svg(CAT_ICONS[iconKey] || CAT_ICONS.lainnya, size);
+
+    function hydrateStaticIcons(root = document) {
+      root.querySelectorAll("[data-icon]").forEach((el) => {
+        const name = el.dataset.icon;
+        const size = el.classList.contains("nav-add") ? 20 : (el.closest(".nav-tab") ? 21 : 18);
+        el.innerHTML = ui(name, size);
+      });
+    }
+
+    /* =========================================================
+       Categories & colors
+       ========================================================= */
+    const COLOR_CHOICES = [
+      "#F28B82", "#E57373", "#F48FB1", "#F06292", "#CE93D8",
+      "#B39DDB", "#9575CD", "#7986CB", "#5AA9E1", "#4FC3F7",
+      "#4DD0E1", "#4DB6AC", "#7BC8A4", "#81C784", "#AED581",
+      "#DCE775", "#F6BF4F", "#FFB74D", "#F7A072", "#90A4AE"
+    ];
+    const DEFAULT_CATEGORIES = [
+      { id: "makan", name: "Makan", icon: "makan", color: "#F28B82", builtin: true },
+      { id: "transportasi", name: "Transportasi", icon: "transportasi", color: "#5AA9E1", builtin: true },
+      { id: "kuliah", name: "Kebutuhan Kuliah", icon: "kuliah", color: "#B39DDB", builtin: true },
+      { id: "hiburan", name: "Hiburan", icon: "hiburan", color: "#F48FB1", builtin: true },
+      { id: "tabungan", name: "Tabungan", icon: "tabungan", color: "#7BC8A4", builtin: true },
+      { id: "darurat", name: "Dana Darurat", icon: "darurat", color: "#F6BF4F", builtin: true }
+    ];
+    const ACCENTS = {
+      blue: { name: "Biru Pastel", color: "#5AA9E1" },
+      mint: { name: "Hijau Mint", color: "#5CC0A0" },
+      peach: { name: "Peach", color: "#F2A47A" },
+      lavender: { name: "Lavender", color: "#A898DD" }
+    };
+    const AVATAR_COLORS = ["#5AA9E1", "#2F7FBF", "#36A874", "#F28B82", "#F7A072", "#A898DD", "#F6BF4F", "#1F3A5A"];
+
+    /* Bar color by % remaining */
+    function levelColor(pctRemain, hasBudget = true) {
+      if (!hasBudget) return "#C5D4E3";
+      if (pctRemain < 40) return "var(--red)";
+      if (pctRemain < 70) return "var(--yellow)";
+      return "var(--green)";
+    }
+    function levelBg(pctRemain) {
+      if (pctRemain < 40) return "#FDECEB";
+      if (pctRemain < 70) return "#FDF5DC";
+      return "#E5F5EC";
+    }
+    function levelText(pctRemain) {
+      if (pctRemain < 40) return "#B3362F";
+      if (pctRemain < 70) return "#8C6A08";
+      return "#1F7A4F";
+    }
+
+    /* =========================================================
+       Persistence (auth, settings, custom categories)
+       ========================================================= */
+    const DEFAULT_PREFS = {
+      auth: { loggedIn: false, username: "" },
+      settings: { displayName: "", avatarColor: "#5AA9E1", accent: "blue", textSize: "normal", periodStartDay: 1, onboardingDone: false },
+      customCategories: []
+    };
+    function loadPrefs() {
+      // Always start at the Login screen with default pastel blue theme & 6 default categories
+      return clone(DEFAULT_PREFS);
+    }
+    function savePrefs() {
+      try {
+        localStorage.setItem(LS_KEY, JSON.stringify({ auth: { loggedIn: false, username: prefs.auth.username } }));
+      } catch (e) { /* storage unavailable */ }
+    }
+    let prefs = loadPrefs();
+
+    const allCategories = () => DEFAULT_CATEGORIES.concat(prefs.customCategories);
+    const getCat = (id) => allCategories().find((c) => c.id === id) || { id, name: id, icon: "lainnya", color: "#90A4AE" };
+
+    /* =========================================================
+       App state
+       ========================================================= */
+    const DATA_KEY_PREFIX = "pocketa.v2.data.";
+    const userSlug = (u = prefs.auth.username) => String(u || "guest").trim().toLowerCase().replace(/[^a-z0-9]+/g, "_") || "guest";
+    const dataKey = (u = prefs.auth.username) => DATA_KEY_PREFIX + userSlug(u);
+    function sampleExpenses() {
+      const p2 = MONTHS[0], p1 = MONTHS[1];
+      const d = (mo, day) => toISO(new Date(mo.y, mo.m, day));
+      const baseTs = Date.now() - 86400000 * 90;
+      return [
+        { id: "s1", catId: "makan", amount: 900000, date: d(p2, 18), note: "Makan & belanja bulanan", createdAt: baseTs + 2 },
+        { id: "s2", catId: "transportasi", amount: 550000, date: d(p2, 20), note: "Bensin & ojek online", createdAt: baseTs + 3 },
+        { id: "s3", catId: "kuliah", amount: 400000, date: d(p2, 12), note: "Buku & print tugas", createdAt: baseTs + 1 },
+        { id: "s4", catId: "makan", amount: 850000, date: d(p1, 22), note: "Makan harian", createdAt: baseTs + 6 },
+        { id: "s5", catId: "transportasi", amount: 600000, date: d(p1, 19), note: "Transportasi kampus", createdAt: baseTs + 5 },
+        { id: "s6", catId: "kuliah", amount: 300000, date: d(p1, 10), note: "Alat praktikum", createdAt: baseTs + 4 },
+        { id: "s7", catId: "hiburan", amount: 250000, date: d(p1, 28), note: "Nonton & kopi", createdAt: baseTs + 7 }
+      ];
+    }
+    const monthKey = (idx = state.monthIndex) => {
+      const mo = MONTHS[idx] || MONTHS[CURRENT_MONTH_INDEX];
+      return `${mo.y}-${pad2(mo.m + 1)}`;
+    };
+    function defaultBudgetsByMonth() {
+      const out = {};
+      out[monthKey(0)] = 2500000;
+      out[monthKey(1)] = 2500000;
+      return out;
+    }
+    function loadSavedData(username = prefs.auth.username) {
+      try {
+        const raw = localStorage.getItem(dataKey(username));
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) { return null; }
+    }
+    function saveData() {
+      if (!prefs.auth.username) return;
+      try {
+        localStorage.setItem(dataKey(prefs.auth.username), JSON.stringify({
+          totalBudget: state.totalBudget,
+          selectedSetupIds: state.selectedSetupIds,
+          activeAllocIds: state.activeAllocIds,
+          allocations: state.allocations,
+          savedAllocations: state.savedAllocations,
+          budgetsByMonth: state.budgetsByMonth,
+          manualCarryover: state.manualCarryover,
+          expenses: state.expenses,
+          incomes: state.incomes,
+          logs: state.logs,
+          settings: prefs.settings,
+          customCategories: prefs.customCategories
+        }));
+      } catch (_) { /* storage unavailable */ }
+    }
+    function createInitialState(useSaved = false, username = prefs.auth.username) {
+      const saved = useSaved && username ? loadSavedData(username) : null;
+      return {
+        currentScreen: 0,
+        history: [],
+        totalBudget: saved ? (Number(saved.totalBudget) || 0) : 0,
+        selectedSetupIds: saved && Array.isArray(saved.selectedSetupIds) ? saved.selectedSetupIds : ["makan", "transportasi", "kuliah"],
+        activeAllocIds: saved && Array.isArray(saved.activeAllocIds) ? saved.activeAllocIds : [],
+        allocations: saved && saved.allocations ? saved.allocations : {},
+        savedAllocations: saved && saved.savedAllocations ? saved.savedAllocations : {},
+        budgetsByMonth: saved && saved.budgetsByMonth ? saved.budgetsByMonth : {},
+        manualCarryover: saved ? (Number(saved.manualCarryover) || 0) : 0,
+        allocMode: "rp",
+        stepSize: 50000,
+        monthIndex: CURRENT_MONTH_INDEX,
+        expenses: saved && Array.isArray(saved.expenses) ? saved.expenses : [],
+        incomes: saved && Array.isArray(saved.incomes) ? saved.incomes : [],
+        logs: saved && Array.isArray(saved.logs) ? saved.logs : [],
+        overviewMode: false,
+        forceMobile: false,
+        adjustFrom: "",
+        adjustTo: "",
+        expensePreset: null,
+        txType: "income",
+        reportTab: "tx",
+        reportChart: "expense",
+        reportFilter: null,
+        obIndex: 0
+      };
+    }
+    let state = createInitialState(true);
+    let sheetCtx = null;
+    let settingsDraft = null;
+    let toastTimer = null;
+
+    /* ---------- Period & money queries ---------- */
+    function getPeriodRange(idx = state.monthIndex) {
+      const { y, m } = MONTHS[idx];
+      const sd = Math.min(28, Math.max(1, Number(prefs.settings.periodStartDay) || 1));
+      return [toISO(new Date(y, m, sd)), toISO(new Date(y, m + 1, sd - 1))];
+    }
+    function getPeriodLabel(idx = state.monthIndex) {
+      const [s, e] = getPeriodRange(idx);
+      return `Periode ${formatShortDate(s)} – ${formatShortDate(e)}`;
+    }
+    /** Only transactions within the period AND dated today or earlier count. */
+    function getPeriodExpenses(idx = state.monthIndex) {
+      const [s, e] = getPeriodRange(idx);
+      return state.expenses.filter((x) => x.date >= s && x.date <= e && x.date <= TODAY_ISO);
+    }
+    function getPeriodIncomes(idx = state.monthIndex) {
+      const [s, e] = getPeriodRange(idx);
+      return state.incomes.filter((x) => x.date >= s && x.date <= e && x.date <= TODAY_ISO);
+    }
+    const getSpentByCategory = (catId, idx) => getPeriodExpenses(idx).filter((x) => x.catId === catId).reduce((a, x) => a + x.amount, 0);
+    const getTotalSpent = (idx) => getPeriodExpenses(idx).reduce((a, x) => a + x.amount, 0);
+    const getTotalIncome = (idx) => getPeriodIncomes(idx).reduce((a, x) => a + x.amount, 0);
+    const getBaseBudget = (idx = state.monthIndex) => {
+      const k = monthKey(idx);
+      if (state.budgetsByMonth && state.budgetsByMonth[k] != null) return Number(state.budgetsByMonth[k]) || 0;
+      return idx === CURRENT_MONTH_INDEX ? state.totalBudget : 0;
+    };
+    /** Cumulative carryover remaining from previous periods (saved per account) + manual input. */
+    function getCarryover(idx = state.monthIndex) {
+      let carry = 0;
+      if (idx > 0) {
+        for (let i = 0; i < idx; i++) {
+          const base = getBaseBudget(i);
+          const inc = getTotalIncome(i);
+          const spent = getTotalSpent(i);
+          if (base === 0 && inc === 0 && spent === 0 && carry === 0) continue;
+          carry = base + inc + carry - spent;
+        }
+      }
+      if (idx === CURRENT_MONTH_INDEX) {
+        carry += Number(state.manualCarryover) || 0;
+      }
+      return carry;
+    }
+    const getAvailableTotal = (idx = state.monthIndex) => getBaseBudget(idx) + getTotalIncome(idx) + getCarryover(idx);
+    const getTotalAllocated = () => state.activeAllocIds.reduce((a, id) => a + (state.allocations[id] || 0), 0);
+    const getCategoryRemaining = (catId) => (state.allocations[catId] || 0) - getSpentByCategory(catId);
+    function remainPct(alloc, spent) {
+      if (!alloc) return 0;
+      return Math.max(0, Math.min(100, Math.round(((alloc - spent) / alloc) * 100)));
+    }
+
+    function addLog(icon, title, detail) {
+      state.logs.push({ id: "l" + Date.now() + Math.random().toString(36).slice(2, 6), ts: Date.now(), icon, title, detail });
+      saveData();
+    }
+
+    /* =========================================================
+       Toast / sheet
+       ========================================================= */
+    function showToast(msg) {
+      const el = $("phoneToast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+    function openSheet(html, ctx = null) {
+      sheetCtx = ctx;
+      $("sheetContent").innerHTML = `<div class="sheet-handle"></div>${html}`;
+      $("sheetBackdrop").classList.add("open");
+    }
+    function closeSheet() {
+      $("sheetBackdrop").classList.remove("open");
+      sheetCtx = null;
+    }
+
+    /* =========================================================
+       Money inputs (live thousand separators)
+       ========================================================= */
+    function liveMoney(el, e) {
+      const raw = el.value;
+      const isPaste = e && (e.inputType === "insertFromPaste" || e.inputType === "insertFromDrop");
+      const v = isPaste ? parseRp(raw) : Math.min(parseInt(raw.replace(/\D/g, "") || "0", 10), 999999999999);
+      const caretFromEnd = raw.length - (el.selectionStart ?? raw.length);
+      el.value = raw.replace(/\D/g, "") === "" && !isPaste ? "" : formatNum(v);
+      const pos = Math.max(0, el.value.length - caretFromEnd);
+      try { el.setSelectionRange(pos, pos); } catch (_) { /* some input types */ }
+      return v;
+    }
+
+    /* =========================================================
+       Navigation
+       ========================================================= */
+    const SCREEN_CAPTIONS = {
+      0: { top: "00 · Login", num: "0", title: "Login", desc: "Masuk ke Pocketa. Mode demo: username & password apa saja." },
+      1: { top: "01 · Monthly budget setup", num: "1", title: "Monthly Budget Setup", desc: "Masukkan total dana bulanan dan pilih kategori (termasuk kategori custom)." },
+      2: { top: "02 · Budget allocation", num: "2", title: "Budget Allocation", desc: "Bagi dana ke setiap kategori dengan nominal atau persen, mulai dari 0." },
+      3: { top: "03 · Budget overview", num: "3", title: "Budget Overview", desc: "Ringkasan anggaran, terpakai, dan sisa dana per kategori dengan warna status." },
+      4: { top: "04 · Add expense", num: "4", title: "Add Expense", desc: "Catat pengeluaran sesuai nominal, kategori, dan tanggal." },
+      5: { top: "05 · Budget adjustment", num: "5", title: "Budget Adjustment", desc: "Pindahkan sisa dana antar kategori dengan pratinjau perubahan." },
+      6: { top: "03b · Laporan", num: "3", title: "Laporan & Riwayat", desc: "Pie chart pengeluaran, riwayat transaksi, dan riwayat perubahan alokasi." },
+      7: { top: "03c · Profil", num: "3", title: "Profil", desc: "Pengaturan anggaran, kategori, dan akun." },
+      8: { top: "03d · Pengaturan pengguna", num: "3", title: "User Settings", desc: "Personalisasi nama, avatar, tema warna, ukuran teks, dan periode." }
+    };
+    const NAV_SCREENS = [3, 6, 7, 8];
+
+    function goToScreen(n, opts = {}) {
+      const { pushHistory = true } = opts;
+      if (!prefs.auth.loggedIn && n !== 0) n = 0;
+      if (pushHistory && state.currentScreen !== n) state.history.push(state.currentScreen);
+      state.currentScreen = n;
+      closeSheet();
+      phone.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", Number(s.dataset.screen) === n));
+      const pillTarget = n >= 6 ? 3 : n;
+      document.querySelectorAll("#stepPills .step-pill").forEach((b) => b.classList.toggle("active", Number(b.dataset.goto) === pillTarget));
+      const cap = SCREEN_CAPTIONS[n] || SCREEN_CAPTIONS[1];
+      $("captionTop").textContent = cap.top;
+      $("captionBottom").innerHTML = `<div class="cap-row"><span class="cap-num">${cap.num}</span><span>${cap.title}</span></div><div class="cap-desc">${cap.desc}</div>`;
+      if (n === 8) settingsDraft = clone(prefs.settings);
+      else applySettings();
+      renderAll();
+      const active = phone.querySelector(".screen.active .screen-scroll");
+      if (active) active.scrollTop = 0;
+    }
+    function goBack(fallback = 3) {
+      const prev = state.history.length ? state.history.pop() : fallback;
+      goToScreen(prev, { pushHistory: false });
+    }
+
+    /* =========================================================
+       Render: Desktop sidebar & nav
+       ========================================================= */
+    function renderSidebar() {
+      const sb = $("desktopSidebar");
+      const show = prefs.auth.loggedIn && state.currentScreen !== 0;
+      sb.classList.toggle("hidden", !show);
+      if (!show) return;
+      const s = prefs.settings;
+      const name = s.displayName || prefs.auth.username || "Pengguna";
+      const items = [
+        [3, "home", "Beranda"],
+        [1, "wallet", "Setup Anggaran"],
+        [2, "pie", "Atur Alokasi"],
+        [4, "plus", "Catat Transaksi"],
+        [5, "swap", "Sesuaikan Anggaran"],
+        [6, "chart", "Laporan & Riwayat"],
+        [7, "user", "Profil"],
+        [8, "sliders", "Pengaturan"]
+      ];
+      sb.innerHTML = `
+        <div class="sb-brand">
+          <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><path d="M22 6h17a17 17 0 0 1 0 34h-9.5l-4 14.6a3 3 0 0 1-2.9 2.2h-8.2a2.2 2.2 0 0 1-2.1-2.8z" fill="#5AA9E1"/><g transform="rotate(-9 38 23)"><rect x="24.5" y="14.5" width="25" height="16.5" rx="3.2" fill="#fff"/><rect x="26.5" y="15.6" width="23" height="14.6" rx="3" fill="#E9BE6B"/><circle cx="43.6" cy="22.6" r="2" fill="#fff"/></g></svg>
+          <div><div style="font-size:17px;font-weight:900;color:var(--navy);line-height:1;">Pocketa</div><div style="font-size:10.5px;color:var(--ink-muted);font-weight:700;">Desktop View</div></div>
+        </div>
+        <nav class="sb-nav">
+          ${items.map(([to, ic, lbl]) => `<button type="button" class="sb-item ${state.currentScreen === to ? "active" : ""}" data-action="go" data-to="${to}">${ui(ic, 17)}<span>${lbl}</span></button>`).join("")}
+        </nav>
+        <div class="sb-foot">
+          <div class="sb-user">
+            <div class="avatar" style="background:${s.avatarColor}">${esc(initials(name))}</div>
+            <div style="min-width:0;"><div style="font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(name)}</div><div style="font-size:11px;color:var(--ink-muted);font-weight:600;">@${esc(prefs.auth.username || "user")}</div></div>
+          </div>
+          <button type="button" class="sb-item danger" data-action="logout">${ui("logout", 16)}<span>Keluar</span></button>
+        </div>`;
+    }
+    function renderNav() {
+      renderSidebar();
+      const nav = $("bottomNav");
+      nav.classList.toggle("visible", NAV_SCREENS.includes(state.currentScreen));
+      const tab = state.currentScreen === 8 ? 7 : state.currentScreen;
+      nav.querySelectorAll(".nav-tab").forEach((t) => t.classList.toggle("active", Number(t.dataset.tab) === tab));
+    }
+
+    /* =========================================================
+       Render: Screen 1 (setup)
+       ========================================================= */
+    function renderScreen1() {
+      const input = $("totalBudgetInput");
+      if (document.activeElement !== input) input.value = state.totalBudget ? formatNum(state.totalBudget) : "";
+      $("s1Checklist").innerHTML = allCategories().map((c) => {
+        const on = state.selectedSetupIds.includes(c.id);
+        return `<div class="check-row">
+          <button type="button" class="check-item ${on ? "checked" : ""}" role="checkbox" aria-checked="${on}" data-action="toggle-setup-cat" data-id="${esc(c.id)}">
+            <span class="cat-chip sm" style="--cat:${c.color}">${catIconSvg(c.icon, 15)}</span>
+            <span class="check-label">${esc(c.name)}</span>
+            ${c.builtin ? "" : '<span class="tag-custom">Custom</span>'}
+            <span class="check-box">${on ? svg(UI_ICONS.check, 13, 3.2).replace('stroke="currentColor"', 'stroke="#fff"') : ""}</span>
+          </button>
+          ${c.builtin ? "" : `<button type="button" class="edit-cat-btn" data-action="edit-cat" data-id="${esc(c.id)}" data-ctx="setup" title="Edit ${esc(c.name)}" aria-label="Edit ${esc(c.name)}">${ui("edit", 15)}</button>`}
+        </div>`;
+      }).join("");
+    }
+
+    /* =========================================================
+       Render: Screen 2 (allocation)
+       ========================================================= */
+    function allocDisplayValue(id) {
+      const v = state.allocations[id] || 0;
+      if (state.allocMode === "pct") {
+        if (!state.totalBudget) return "0";
+        const p = Math.round((v / state.totalBudget) * 1000) / 10;
+        return String(p).replace(".", ",");
+      }
+      return formatNum(v);
+    }
+    function stepLabel() {
+      if (state.allocMode === "pct") return "5%";
+      return state.stepSize >= 1000 ? `${state.stepSize / 1000}rb` : formatNum(state.stepSize);
+    }
+    function renderScreen2() {
+      $("s2Subtitle").innerHTML = `Bagi dana ke setiap kategori. Semua mulai dari <strong>0</strong>, dan totalnya harus pas <strong>${formatRp(state.totalBudget)}</strong>.`;
+      phone.querySelectorAll('[data-action="set-alloc-mode"]').forEach((b) => b.classList.toggle("active", b.dataset.mode === state.allocMode));
+      $("s2StepGroup").innerHTML = state.allocMode === "rp"
+        ? `<span class="step-label">Besar langkah tombol − / +</span>
+           <div class="segmented sm" role="group" aria-label="Besar langkah">
+             ${[10000, 50000, 100000].map((s) => `<button data-action="set-step" data-step="${s}" class="${state.stepSize === s ? "active" : ""}">${s / 1000}rb</button>`).join("")}
+           </div>`
+        : `<span class="step-label">Tombol − / + mengubah 5% dari total dana. Ketik angka persen (mis. 30).</span>`;
+
+      const inactive = allCategories().filter((c) => !state.activeAllocIds.includes(c.id));
+      const unit = state.allocMode === "pct" ? "%" : "Rp";
+      const rows = state.activeAllocIds.map((id) => {
+        const c = getCat(id);
+        return `<div class="alloc-item">
+          <div class="alloc-item-top">
+            <span class="cat-chip sm" style="--cat:${c.color}">${catIconSvg(c.icon, 15)}</span>
+            <span class="alloc-name">${esc(c.name)}</span>
+            ${c.builtin ? "" : `<button type="button" class="icon-btn sm" data-action="edit-cat" data-id="${esc(id)}" data-ctx="alloc" title="Edit ${esc(c.name)}" aria-label="Edit ${esc(c.name)}">${ui("edit", 14)}</button>`}
+            <span class="alloc-share" data-share="${esc(id)}"></span>
+          </div>
+          <div class="stepper">
+            <div class="input-wrap">
+              ${unit === "Rp" ? '<span class="adorn">Rp</span>' : ""}
+              <input class="input" data-alloc-input="${esc(id)}" inputmode="${unit === "Rp" ? "numeric" : "decimal"}" autocomplete="off" value="${allocDisplayValue(id)}" aria-label="Alokasi ${esc(c.name)}" />
+              ${unit === "%" ? '<span class="adorn">%</span>' : ""}
+            </div>
+            <div class="step-stack">
+              <button type="button" class="step-btn plus" data-action="alloc-step" data-id="${esc(id)}" data-dir="1" aria-label="Tambah ${stepLabel()} ke ${esc(c.name)}" title="Tambah ${stepLabel()}">+</button>
+              <button type="button" class="step-btn minus" data-action="alloc-step" data-id="${esc(id)}" data-dir="-1" aria-label="Kurangi ${stepLabel()} dari ${esc(c.name)}" title="Kurangi ${stepLabel()}">−</button>
+            </div>
+          </div>
+          <div class="alloc-item-foot">
+            <span class="step-hint">+ di atas tambah · − di bawah kurangi ${stepLabel()}</span>
+            <button type="button" class="link-btn" data-action="alloc-fill" data-id="${esc(id)}" data-fill="${esc(id)}"></button>
+          </div>
+        </div>`;
+      }).join("");
+
+      const addBox = `<div class="add-cat-box">
+        ${inactive.length ? `<div class="add-cat-title">Tambahkan kategori (${inactive.length} belum dipakai):</div>
+          <div class="quick-chips">
+            ${inactive.map((c) => `<button class="chip-btn" data-action="alloc-add-cat" data-id="${esc(c.id)}"><span class="cat-dot" style="background:${c.color}"></span>${esc(c.name)}</button>`).join("")}
+            ${inactive.length > 1 ? `<button class="chip-btn" data-action="alloc-add-all">+ Semua</button>` : ""}
+          </div>` : ""}
+        <button class="btn-dashed" data-action="new-cat" data-ctx="alloc"><span>${ui("plus", 16)}</span> Kategori Baru</button>
+      </div>`;
+
+      $("s2AllocList").innerHTML = (rows || `<div class="muted-empty">Belum ada kategori. Tambahkan kategori di bawah.</div>`) + addBox;
+      updateAllocSummary();
+    }
+    function updateAllocSummary() {
+      const total = state.totalBudget;
+      const alloc = getTotalAllocated();
+      const diff = total - alloc;
+      const card = $("s2Summary");
+      $("s2AllocatedText").textContent = formatRp(alloc);
+      $("s2TotalText").textContent = formatRp(total);
+      const pct = total ? Math.min(100, (alloc / total) * 100) : 0;
+      const bar = $("s2Bar");
+      bar.style.width = `${pct}%`;
+      card.classList.remove("ok", "over");
+      const icon = $("s2StatusIcon");
+      const st = $("s2StatusText");
+      if (total > 0 && diff === 0) {
+        card.classList.add("ok"); bar.style.background = "var(--green)";
+        icon.style.background = "var(--green)"; icon.innerHTML = ui("check", 16, 3);
+        st.style.color = "#1F7A4F"; st.textContent = "Pas! Semua dana sudah dialokasikan.";
+      } else if (diff < 0) {
+        card.classList.add("over"); bar.style.background = "var(--red)";
+        icon.style.background = "var(--red)"; icon.innerHTML = ui("alert", 15, 2.4);
+        st.style.color = "#B3362F"; st.textContent = `Melebihi dana sebesar ${formatRp(-diff)}. Kurangi salah satu kategori.`;
+      } else {
+        bar.style.background = "var(--primary)";
+        icon.style.background = "var(--ink-subtle)"; icon.innerHTML = ui("wallet", 15, 2.2);
+        st.style.color = "var(--ink-muted)"; st.textContent = total ? `Sisa belum dialokasikan: ${formatRp(diff)}` : "Isi total dana di langkah 1 terlebih dahulu.";
+      }
+      state.activeAllocIds.forEach((id) => {
+        const v = state.allocations[id] || 0;
+        const share = phone.querySelector(`[data-share="${CSS.escape(id)}"]`);
+        if (share) share.textContent = total ? `${(Math.round((v / total) * 1000) / 10).toString().replace(".", ",")}% dari total` : "0%";
+        const fill = phone.querySelector(`[data-fill="${CSS.escape(id)}"]`);
+        if (fill) {
+          fill.style.visibility = diff > 0 ? "visible" : "hidden";
+          fill.textContent = diff > 0 ? `Isi sisa (+${formatRp(diff)})` : "";
+        }
+      });
+    }
+    function syncAllocInput(id) {
+      const inp = phone.querySelector(`[data-alloc-input="${CSS.escape(id)}"]`);
+      if (inp) inp.value = allocDisplayValue(id);
+    }
+
+    /* =========================================================
+       Render: Screen 3 (home)
+       ========================================================= */
+    function renderScreen3() {
+      const name = prefs.settings.displayName || prefs.auth.username || "kamu";
+      $("s3Hello").textContent = `Halo, ${name} 👋`;
+      $("s3MonthLabel").textContent = MONTHS[state.monthIndex].label;
+      $("s3PeriodLabel").textContent = getPeriodLabel();
+      const body = $("s3Body");
+
+      if (!state.activeAllocIds.length || !state.totalBudget) {
+        body.innerHTML = `<div class="empty-state">
+          <div class="cat-chip" style="--cat:var(--primary);margin:0 auto;width:52px;height:52px;border-radius:16px;">${ui("wallet", 24)}</div>
+          <div class="t">Belum ada anggaran</div>
+          <div class="d">Buat anggaran bulanan dan bagi ke kategori untuk mulai memantau sisa dana.</div>
+          <button class="btn-primary" data-action="go" data-to="1">Buat Anggaran</button>
+        </div>`;
+        return;
+      }
+
+      const base = getBaseBudget();
+      const income = getTotalIncome();
+      const carry = getCarryover();
+      const total = base + income + carry;
+      const spent = getTotalSpent();
+      const remain = total - spent;
+      const rPct = remainPct(total, spent);
+      const usedPct = total ? Math.round((spent / total) * 100) : 0;
+
+      const lowCat = state.activeAllocIds
+        .map((id) => ({ id, alloc: state.allocations[id] || 0, spent: getSpentByCategory(id) }))
+        .filter((x) => x.alloc > 0 && remainPct(x.alloc, x.spent) < 40)
+        .sort((a, b) => remainPct(a.alloc, a.spent) - remainPct(b.alloc, b.spent))[0];
+
+      const cards = state.activeAllocIds.map((id) => {
+        const c = getCat(id);
+        const a = state.allocations[id] || 0;
+        const sp = getSpentByCategory(id);
+        const rem = a - sp;
+        const rp = remainPct(a, sp);
+        const has = a > 0;
+        return `<button class="cat-card" data-action="cat-detail" data-id="${esc(id)}" style="--cat:${c.color}">
+          <span class="cat-chip" style="--cat:${c.color}">${catIconSvg(c.icon)}</span>
+          <div class="cat-main">
+            <div class="cat-row">
+              <span class="cat-name">${esc(c.name)}</span>
+              <span class="cat-pill" style="background:${has ? levelBg(rp) : "#EEF2F6"};color:${has ? levelText(rp) : "var(--ink-muted)"}">${has ? `Sisa ${rp}%` : "Belum dialokasikan"}</span>
+            </div>
+            <div class="bar"><div class="bar-fill" style="width:${has ? Math.max(rp, rem > 0 ? 3 : 0) : 0}%;background:${levelColor(rp, has)}"></div></div>
+            <div class="cat-row">
+              <span class="cat-meta">Terpakai ${formatRp(sp)} dari ${formatRp(a)}</span>
+            </div>
+            <div class="cat-row" style="margin-top:2px;">
+              <span class="cat-meta">Sisa dana</span>
+              <span class="cat-remain" style="color:${rem < 0 ? "var(--red)" : "var(--ink)"}">${formatRp(rem)}</span>
+            </div>
+          </div>
+        </button>`;
+      }).join("");
+
+      body.innerHTML = `
+        <div class="summary-card">
+          <div class="s-label">Total Dana Tersedia</div>
+          <div class="s-total">${formatRp(total)}</div>
+          <div class="summary-extra">
+            <span>Anggaran: ${formatRp(base)}</span>
+            ${carry !== 0 ? `<span>Sisa bulan lalu: <strong>${carry > 0 ? "+" : ""}${formatRp(carry)}</strong></span>` : ""}
+            ${income > 0 ? `<span>Pemasukan: <strong>+${formatRp(income)}</strong></span>` : ""}
+          </div>
+          <div class="summary-stats">
+            <div class="summary-stat"><div class="s-label">Terpakai</div><div class="v">${formatRp(spent)}</div></div>
+            <div class="summary-stat"><div class="s-label">Sisa</div><div class="v">${formatRp(remain)}</div></div>
+          </div>
+          <div class="summary-bar-row"><span>Sisa anggaran</span><span>${rPct}%</span></div>
+          <div class="bar"><div class="bar-fill" style="width:${rPct}%;background:#fff"></div></div>
+          <div class="summary-help">${spent === 0 ? "Belum ada pengeluaran di periode ini. Semua dana masih utuh." : `Kamu sudah memakai <strong>${usedPct}%</strong> dari dana tersedia periode ini.`}</div>
+          <div class="summary-actions">
+            <button type="button" class="summary-action-btn" data-action="go-income">${ui("plus", 14, 2.6)} Pemasukan</button>
+            <button type="button" class="summary-action-btn" data-action="go-expense">${ui("wallet", 14, 2.2)} Pengeluaran</button>
+          </div>
+          <button type="button" class="summary-action-btn" data-action="open-carryover" style="width:100%;margin-top:8px;">${ui("wallet", 14, 2.2)} Masukkan Sisa Bulan Lalu</button>
+        </div>
+        ${lowCat ? `<div class="alert-cta"><span>Sisa dana <strong>${esc(getCat(lowCat.id).name)}</strong> tinggal <strong>${formatRp(lowCat.alloc - lowCat.spent)}</strong> (${remainPct(lowCat.alloc, lowCat.spent)}%).</span><button data-action="adjust-for" data-id="${esc(lowCat.id)}">Sesuaikan</button></div>` : ""}
+        <div class="section-heading">
+          <h3>Per Kategori <button class="icon-btn sm" data-action="open-legend" aria-label="Arti warna dan angka" title="Arti warna & angka">${ui("info", 16)}</button></h3>
+          <button class="chip-btn" data-action="go" data-to="5">${ui("swap", 14)} Sesuaikan</button>
+        </div>
+        <div class="cat-grid">${cards}</div>`;
+    }
+
+    /* =========================================================
+       Render: Screen 4 (add expense)
+       ========================================================= */
+    function expenseCategoryIds() {
+      return state.activeAllocIds.length ? state.activeAllocIds : allCategories().map((c) => c.id);
+    }
+    function setChip(el, catId) {
+      if (!catId) { el.style.setProperty("--cat", "#C5D4E3"); el.innerHTML = ui("tag", 14); return; }
+      const c = getCat(catId);
+      el.style.setProperty("--cat", c.color);
+      el.innerHTML = catIconSvg(c.icon, 14);
+    }
+    function renderScreen4() {
+      const isInc = state.txType === "income";
+      $("s4Title").textContent = isInc ? "Tambah Pemasukan" : "Tambah Pengeluaran";
+      $("s4CategoryGroup").style.display = isInc ? "none" : "";
+      $("s4NoteLabel").innerHTML = isInc ? 'Sumber / Keterangan <span class="muted">(opsional)</span>' : 'Catatan <span class="muted">(opsional)</span>';
+      $("expenseNoteInput").placeholder = isInc ? "Contoh: Uang bulanan, Freelance, Bonus" : "Contoh: Makan siang di kampus";
+      $("s4SaveBtn").textContent = isInc ? "Simpan Pemasukan" : "Simpan Pengeluaran";
+      phone.querySelectorAll('[data-action="set-tx-type"]').forEach((b) => b.classList.toggle("active", b.dataset.type === state.txType));
+      const sel = $("expenseCategorySelect");
+      const prev = state.expensePreset || sel.value;
+      state.expensePreset = null;
+      const ids = expenseCategoryIds();
+      sel.innerHTML = `<option value="">— Pilih kategori —</option>` + ids.map((id) => `<option value="${esc(id)}">${esc(getCat(id).name)}</option>`).join("");
+      sel.value = ids.includes(prev) ? prev : "";
+      setChip($("expenseCategoryIcon"), sel.value);
+      $("expenseDatePicker").max = TODAY_ISO;
+      updateDateHint();
+    }
+    function updateDateHint() {
+      const v = $("expenseDatePicker").value;
+      const hint = $("expenseDateText");
+      hint.textContent = v ? `📅 ${formatLongDate(v)}${v === TODAY_ISO ? " (hari ini)" : v === YESTERDAY_ISO ? " (kemarin)" : ""}` : "Belum memilih tanggal";
+      phone.querySelectorAll('[data-action="date-today"]').forEach((b) => b.classList.toggle("active", v === TODAY_ISO));
+      phone.querySelectorAll('[data-action="date-yesterday"]').forEach((b) => b.classList.toggle("active", v === YESTERDAY_ISO));
+    }
+    function openDatePicker() {
+      const inp = $("expenseDatePicker");
+      try {
+        if (typeof inp.showPicker === "function") inp.showPicker();
+        else inp.focus();
+      } catch (_) { inp.focus(); }
+    }
+
+    /* =========================================================
+       Render: Screen 5 (adjust)
+       ========================================================= */
+    function renderScreen5() {
+      const fromSel = $("adjFromSelect"), toSel = $("adjToSelect");
+      const ids = state.activeAllocIds;
+      fromSel.innerHTML = `<option value="">— Pilih kategori asal —</option>` + ids.map((id) => `<option value="${esc(id)}">${esc(getCat(id).name)} (sisa ${formatRp(getCategoryRemaining(id))})</option>`).join("");
+      toSel.innerHTML = `<option value="">— Pilih kategori tujuan —</option>` + ids.map((id) => `<option value="${esc(id)}">${esc(getCat(id).name)}</option>`).join("");
+      fromSel.value = ids.includes(state.adjustFrom) ? state.adjustFrom : "";
+      toSel.value = ids.includes(state.adjustTo) ? state.adjustTo : "";
+      updateAdjustPreview();
+    }
+    function updateAdjustPreview() {
+      const f = $("adjFromSelect").value, t = $("adjToSelect").value;
+      const amt = parseRp($("adjAmountInput").value);
+      setChip($("adjFromIcon"), f);
+      setChip($("adjToIcon"), t);
+      const banner = $("s5BannerText");
+      if (t) {
+        const rem = getCategoryRemaining(t);
+        banner.innerHTML = rem < 0
+          ? `Dana <strong>${esc(getCat(t).name)}</strong> sudah melebihi batas sebesar <strong>${formatRp(-rem)}</strong>. Pindahkan dana dari kategori lain.`
+          : `Sisa dana <strong>${esc(getCat(t).name)}</strong> saat ini <strong>${formatRp(rem)}</strong>. Kamu bisa menambahnya dari kategori lain.`;
+      } else if (!state.activeAllocIds.length) {
+        banner.textContent = "Belum ada alokasi. Buat anggaran dan alokasi terlebih dahulu.";
+      } else {
+        banner.textContent = "Pilih kategori asal (yang masih punya sisa) dan kategori tujuan.";
+      }
+      const pv = $("adjPreview");
+      if (f && t && f !== t && amt > 0) {
+        const fa = state.allocations[f] || 0, ta = state.allocations[t] || 0;
+        pv.innerHTML = `<div class="preview-title">Pratinjau alokasi setelah dipindah</div>
+          <div class="preview-row"><span><span class="cat-dot" style="background:${getCat(f).color}"></span> ${esc(getCat(f).name)}</span><span>${formatRp(fa)} <span class="arrow">→</span> <strong style="color:var(--red)">${formatRp(fa - amt)}</strong></span></div>
+          <div class="preview-row"><span><span class="cat-dot" style="background:${getCat(t).color}"></span> ${esc(getCat(t).name)}</span><span>${formatRp(ta)} <span class="arrow">→</span> <strong style="color:var(--green)">${formatRp(ta + amt)}</strong></span></div>
+          <div class="field-hint" style="margin-top:4px;">Total anggaran tetap ${formatRp(state.totalBudget)}.</div>`;
+        pv.classList.add("visible");
+      } else {
+        pv.classList.remove("visible");
+        pv.innerHTML = "";
+      }
+    }
+
+    /* =========================================================
+       Render: Screen 6 (report: pie + history)
+       ========================================================= */
+    function pieSvg(segments, total) {
+      const R = 15.9155;
+      let acc = 0;
+      const segs = segments.map((s) => {
+        const p = (s.value / total) * 100;
+        const dim = state.reportFilter && state.reportFilter !== s.id ? "dim" : "";
+        const out = `<circle class="pie-seg ${dim}" data-action="report-filter" data-id="${esc(s.id)}" cx="21" cy="21" r="${R}" fill="transparent" stroke="${s.color}" stroke-width="7" stroke-dasharray="${p.toFixed(3)} ${(100 - p).toFixed(3)}" stroke-dashoffset="${(25 - acc).toFixed(3)}"><title>${esc(s.name)}: ${formatRp(s.value)}</title></circle>`;
+        acc += p;
+        return out;
+      }).join("");
+      return `<svg class="pie" viewBox="0 0 42 42" role="img" aria-label="Diagram pengeluaran per kategori"><circle cx="21" cy="21" r="${R}" fill="transparent" stroke="#EEF3F8" stroke-width="7"/>${segs}</svg>`;
+    }
+    function renderScreen6() {
+      $("s6MonthLabel").textContent = MONTHS[state.monthIndex].label;
+      $("s6PeriodLabel").textContent = getPeriodLabel();
+      const txs = getPeriodExpenses();
+      const incs = getPeriodIncomes();
+      const carry = getCarryover();
+      const total = txs.reduce((a, x) => a + x.amount, 0);
+      const totalInc = incs.reduce((a, x) => a + x.amount, 0);
+      const byCat = {};
+      txs.forEach((x) => { byCat[x.catId] = (byCat[x.catId] || 0) + x.amount; });
+      const expSegments = Object.keys(byCat).map((id) => ({ id, value: byCat[id], name: getCat(id).name, color: getCat(id).color })).sort((a, b) => b.value - a.value);
+
+      const baseInc = getBaseBudget();
+      const byIncSrc = {};
+      if (baseInc > 0) byIncSrc["Gaji / Dana Bulanan"] = baseInc;
+      incs.forEach((x) => {
+        const label = (x.note || "Pemasukan").trim() || "Pemasukan";
+        byIncSrc[label] = (byIncSrc[label] || 0) + x.amount;
+      });
+      const totalIncChart = baseInc + totalInc;
+      const incColors = ["#5AA9E1", "#7BC8A4", "#4DB6AC", "#81C784", "#F6BF4F", "#B39DDB", "#4FC3F7", "#AED581"];
+      const incSegments = Object.keys(byIncSrc).map((label, i) => ({
+        id: "inc_" + label, value: byIncSrc[label], name: label, color: incColors[i % incColors.length]
+      })).sort((a, b) => b.value - a.value);
+
+      const isIncChart = state.reportChart === "income";
+      if (state.reportFilter && !byCat[state.reportFilter]) state.reportFilter = null;
+
+      const carryBanner = (carry !== 0 || totalInc > 0)
+        ? `<div class="info-banner" style="margin-bottom:12px;">${ui("wallet", 16)}<div>${carry !== 0 ? `Sisa bulan lalu: <strong>${carry > 0 ? "+" : ""}${formatRp(carry)}</strong>` : ""}${carry !== 0 && totalInc > 0 ? " · " : ""}${totalInc > 0 ? `Pemasukan periode ini: <strong style="color:var(--green)">+${formatRp(totalInc)}</strong>` : ""}</div></div>`
+        : "";
+
+      const chartToggle = `<div class="segmented sm" style="margin-bottom:12px;" role="group" aria-label="Pilih diagram">
+        <button type="button" data-action="report-chart" data-chart="income" class="${isIncChart ? "active" : ""}">Pemasukan</button>
+        <button type="button" data-action="report-chart" data-chart="expense" class="${!isIncChart ? "active" : ""}">Pengeluaran</button>
+      </div>`;
+
+      let chartInner = "";
+      if (isIncChart) {
+        chartInner = totalIncChart > 0
+          ? `<div class="section-heading" style="margin-top:0;"><h3>Pemasukan per Sumber</h3></div>
+             <div class="chart-wrap">
+               <div class="pie-box">${pieSvg(incSegments, totalIncChart)}<div class="pie-center"><span class="l">Total</span><span class="v" style="color:var(--green)">+${formatRp(totalIncChart)}</span></div></div>
+               <div class="legend">
+                 ${incSegments.map((s) => `<div class="legend-item">
+                   <span class="cat-dot" style="background:${s.color}"></span>
+                   <span class="legend-name">${esc(s.name)}</span>
+                   <span class="legend-pct">${Math.round((s.value / totalIncChart) * 100)}%</span>
+                 </div>`).join("")}
+               </div>
+             </div>`
+          : `<div class="muted-empty" style="background:transparent;">${ui("pie", 28)}<br>Belum ada pemasukan atau gaji di periode ini.<br><button type="button" class="chip-btn" data-action="go-income" style="margin-top:10px;">+ Catat Pemasukan</button></div>`;
+      } else {
+        chartInner = total > 0
+          ? `<div class="section-heading" style="margin-top:0;"><h3>Pengeluaran per Kategori</h3></div>
+             <div class="chart-wrap">
+               <div class="pie-box">${pieSvg(expSegments, total)}<div class="pie-center"><span class="l">Total</span><span class="v">${formatRp(total)}</span></div></div>
+               <div class="legend">
+                 ${expSegments.map((s) => `<button type="button" class="legend-item ${state.reportFilter === s.id ? "active" : ""} ${state.reportFilter && state.reportFilter !== s.id ? "dim" : ""}" data-action="report-filter" data-id="${esc(s.id)}">
+                   <span class="cat-dot" style="background:${s.color}"></span>
+                   <span class="legend-name">${esc(s.name)}</span>
+                   <span class="legend-pct">${Math.round((s.value / total) * 100)}%</span>
+                 </button>`).join("")}
+               </div>
+             </div>`
+          : `<div class="muted-empty" style="background:transparent;">${ui("pie", 28)}<br>Belum ada pengeluaran di periode ini, jadi diagram masih kosong.</div>`;
+      }
+
+      const chart = `<div class="chart-card">${chartToggle}${chartInner}</div>`;
+
+      let list = "";
+      if (state.reportTab === "tx") {
+        const combined = [
+          ...txs.map((x) => ({ ...x, _kind: "expense" })),
+          ...(state.reportFilter ? [] : incs.map((x) => ({ ...x, _kind: "income" })))
+        ].filter((x) => x._kind === "income" || !state.reportFilter || x.catId === state.reportFilter)
+         .sort((a, b) => {
+           if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+           return (b.createdAt || 0) - (a.createdAt || 0);
+         });
+
+        list = (state.reportFilter ? `<button class="filter-chip" data-action="report-filter" data-id="">Filter: ${esc(getCat(state.reportFilter).name)} ${ui("x", 13, 2.6)}</button>` : "") +
+          (combined.length ? combined.map((x) => {
+            if (x._kind === "income") {
+              return `<div class="tx-item">
+                <span class="cat-chip sm income">${ui("plus", 15, 2.6)}</span>
+                <div class="tx-main"><div class="tx-title">${esc(x.note || "Pemasukan")}</div><div class="tx-meta">Pemasukan · ${formatShortDate(x.date)}</div></div>
+                <span class="tx-amt income">+${formatRp(x.amount)}</span>
+                <button class="tx-del" data-action="del-income" data-id="${esc(x.id)}" aria-label="Hapus pemasukan" title="Hapus">${ui("trash", 15)}</button>
+              </div>`;
+            }
+            const c = getCat(x.catId);
+            return `<div class="tx-item">
+              <span class="cat-chip sm" style="--cat:${c.color}">${catIconSvg(c.icon, 14)}</span>
+              <div class="tx-main"><div class="tx-title">${esc(x.note || c.name)}</div><div class="tx-meta">${esc(c.name)} · ${formatShortDate(x.date)}</div></div>
+              <span class="tx-amt">${formatRp(x.amount)}</span>
+              <button class="tx-del" data-action="del-tx" data-id="${esc(x.id)}" aria-label="Hapus transaksi" title="Hapus">${ui("trash", 15)}</button>
+            </div>`;
+          }).join("") : `<div class="muted-empty">Belum ada transaksi.</div>`);
+      } else {
+        const logs = state.logs.slice().reverse();
+        list = logs.length ? logs.map((l) => `<div class="log-item">
+            <span class="log-icon">${ui(l.icon, 15)}</span>
+            <div><div class="log-title">${esc(l.title)}</div><div class="log-detail">${esc(l.detail)}</div><div class="log-time">${formatTime(l.ts)}</div></div>
+          </div>`).join("") : `<div class="muted-empty">Belum ada perubahan alokasi. Riwayat muncul setelah kamu menyimpan alokasi, memindahkan dana, atau mengubah kategori.</div>`;
+      }
+
+      $("s6Body").innerHTML = `${carryBanner}<div class="report-grid"><div>${chart}</div><div>
+        <div class="tabs" role="tablist">
+          <button class="tab ${state.reportTab === "tx" ? "active" : ""}" data-action="report-tab" data-tab="tx" role="tab">Riwayat Transaksi</button>
+          <button class="tab ${state.reportTab === "log" ? "active" : ""}" data-action="report-tab" data-tab="log" role="tab">Perubahan Alokasi${state.logs.length ? ` (${state.logs.length})` : ""}</button>
+        </div>
+        ${list}</div></div>`;
+    }
+
+    /* =========================================================
+       Render: Screen 7 (profile) & 8 (settings)
+       ========================================================= */
+    function initials(name) {
+      const parts = String(name || "P").trim().split(/\s+/).filter(Boolean);
+      return ((parts[0] || "P")[0] + (parts[1] ? parts[1][0] : "")).toUpperCase();
+    }
+    function renderScreen7() {
+      const s = prefs.settings;
+      const name = s.displayName || prefs.auth.username || "Pengguna Pocketa";
+      const menu = (action, icon, label, extra = "", cls = "") => `<button class="menu-row ${cls}" data-action="${action}" ${extra}><span class="mi">${ui(icon, 16)}</span><span class="ml">${label}</span><span class="mr">${ui("chevR", 16)}</span></button>`;
+      $("s7Body").innerHTML = `
+        <div class="profile-card">
+          <div class="avatar" style="background:${s.avatarColor}">${esc(initials(name))}</div>
+          <div style="min-width:0;">
+            <div style="font-size:16px;font-weight:900;">${esc(name)}</div>
+            <div style="font-size:12.5px;color:var(--ink-muted);font-weight:600;">@${esc(prefs.auth.username || "pengguna")} · Anggaran ${formatRp(state.totalBudget)}/bulan</div>
+          </div>
+        </div>
+        <div class="menu-title">Akun</div>
+        <div class="menu-list">
+          ${menu("go", "sliders", "Pengaturan Pengguna", 'data-to="8"')}
+          ${menu("show-onboarding", "sparkle", "Lihat Panduan Awal")}
+        </div>
+        <div class="menu-title">Anggaran</div>
+        <div class="menu-list">
+          ${menu("go", "wallet", "Ubah Total Dana & Kategori", 'data-to="1"')}
+          ${menu("go", "pie", "Atur Alokasi Anggaran", 'data-to="2"')}
+          ${menu("go", "swap", "Sesuaikan Anggaran (Pindah Dana)", 'data-to="5"')}
+          ${menu("open-cat-manager", "tag", "Kelola Kategori")}
+        </div>
+        <div class="menu-title">Lainnya</div>
+        <div class="menu-list">
+          ${menu("reset-sim", "refresh", "Reset Simulasi")}
+          ${menu("logout", "logout", "Keluar", "", "danger")}
+        </div>`;
+    }
+    function renderScreen8() {
+      const d = settingsDraft || clone(prefs.settings);
+      settingsDraft = d;
+      const name = d.displayName || prefs.auth.username || "Pengguna";
+      $("s8Body").innerHTML = `
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 0 18px;">
+          <div class="avatar lg" style="background:${d.avatarColor}" id="setAvatarPreview">${esc(initials(name))}</div>
+          <div style="font-size:12px;color:var(--ink-muted);font-weight:700;">Pratinjau avatar</div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="setName">Nama tampilan</label>
+          <div class="input-wrap"><span class="adorn">${ui("user", 16)}</span><input class="input" id="setName" maxlength="30" value="${esc(d.displayName)}" placeholder="Nama kamu" /></div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="setUsername">Username</label>
+          <div class="input-wrap"><span class="adorn">@</span><input class="input" id="setUsername" maxlength="24" value="${esc(prefs.auth.username)}" /></div>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Warna avatar</span>
+          <div class="swatches">${AVATAR_COLORS.map((c) => `<button class="swatch ${d.avatarColor === c ? "active" : ""}" style="background:${c}" data-action="set-avatar-color" data-c="${c}" aria-label="Warna ${c}">${d.avatarColor === c ? ui("check", 14, 3) : ""}</button>`).join("")}</div>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Tema warna aplikasi</span>
+          <div class="theme-grid">${Object.keys(ACCENTS).map((k) => `<button class="theme-card ${d.accent === k ? "active" : ""}" data-action="set-accent" data-a="${k}"><span class="theme-sw" style="background:${ACCENTS[k].color}"></span>${ACCENTS[k].name}</button>`).join("")}</div>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Ukuran teks</span>
+          <div class="segmented"><button class="${d.textSize === "normal" ? "active" : ""}" data-action="set-text-size" data-v="normal">Normal</button><button class="${d.textSize === "large" ? "active" : ""}" data-action="set-text-size" data-v="large">Besar</button></div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="setPeriod">Tanggal awal periode anggaran</label>
+          <div class="input-wrap select-wrap">
+            <span class="adorn">${ui("cal", 16)}</span>
+            <select class="select-native" id="setPeriod">${Array.from({ length: 28 }, (_, i) => i + 1).map((n) => `<option value="${n}" ${Number(d.periodStartDay) === n ? "selected" : ""}>Tanggal ${n}${n === 1 ? " (awal bulan)" : ""}</option>`).join("")}</select>
+            <span class="select-chevron">${ui("chevD", 16)}</span>
+          </div>
+          <div class="field-hint">Cocok kalau uang bulanan/gajian kamu masuk di tanggal tertentu.</div>
+        </div>`;
+    }
+
+    /* =========================================================
+       Onboarding
+       ========================================================= */
+    const OB_SLIDES = [
+      { icon: "wallet", title: "Atur dana bulanan", desc: "Masukkan total uang yang kamu punya untuk satu bulan, lalu pilih kategori kebutuhanmu. Kamu juga bisa membuat kategori sendiri." },
+      { icon: "pie", title: "Bagi ke setiap kategori", desc: "Ketik nominal (4000000 atau 4.000.000) atau persen. Tombol − mengurangi dan + menambah. Totalnya harus pas dengan dana." },
+      { icon: "chart", title: "Catat & pantau sisa", desc: "Catat pengeluaran harian. Warna bar menunjukkan sisa dana: hijau aman, kuning hati-hati, merah hampir habis." }
+    ];
+    function renderOnboarding() {
+      const el = $("onboarding");
+      const i = state.obIndex;
+      const s = OB_SLIDES[i];
+      const last = i === OB_SLIDES.length - 1;
+      el.innerHTML = `
+        <button type="button" class="link-btn ob-skip" data-action="ob-skip">Lewati</button>
+        <div class="ob-body">
+          <div class="ob-illus">${ui(s.icon, 64, 1.6)}</div>
+          <div class="ob-title">${s.title}</div>
+          <div class="ob-desc">${s.desc}</div>
+        </div>
+        <div class="ob-dots">${OB_SLIDES.map((_, k) => `<span class="ob-dot ${k === i ? "active" : ""}"></span>`).join("")}</div>
+        <div style="display:flex;gap:8px;">
+          ${i > 0 ? `<button type="button" class="btn-secondary" style="width:40%;" data-action="ob-prev">Kembali</button>` : ""}
+          <button type="button" class="btn-primary" data-action="ob-next">${last ? "Mulai Pakai Pocketa" : "Lanjut"}</button>
+        </div>`;
+    }
+    function openOnboarding() {
+      state.obIndex = 0;
+      renderOnboarding();
+      $("onboarding").classList.add("open");
+    }
+    function closeOnboarding() {
+      $("onboarding").classList.remove("open");
+      prefs.settings.onboardingDone = true;
+      savePrefs();
+      saveData();
+    }
+
+    /* =========================================================
+       Overview grid
+       ========================================================= */
+    function renderOverviewGrid() {
+      const grid = $("stageOverview");
+      if (!state.overviewMode) { grid.classList.remove("visible"); return; }
+      grid.classList.add("visible");
+      const screens = [0, 1, 2, 3, 4, 5];
+      grid.innerHTML = screens.map((num) => {
+        const cap = SCREEN_CAPTIONS[num];
+        return `<div class="overview-col ${state.currentScreen === num ? "active-col" : ""}" data-jump-screen="${num}">
+          <div class="screen-caption-top">${cap.top}</div>
+          <div class="phone-shell" style="width:280px;height:580px;">
+            <div class="status-bar"><span>9:41</span><span></span></div>
+            <div class="phone-body"><div class="screens" data-preview-host="${num}"></div></div>
+          </div>
+          <div class="screen-caption-bottom" style="text-align:left;max-width:280px;"><div class="cap-row"><span class="cap-num">${cap.num}</span><span>${cap.title}</span></div><div class="cap-desc">${cap.desc}</div></div>
+        </div>`;
+      }).join("");
+      screens.forEach((num) => {
+        const orig = phone.querySelector(`.screen[data-screen="${num}"]`);
+        const c = orig.cloneNode(true);
+        c.classList.add("active");
+        c.style.pointerEvents = "none";
+        c.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+        c.querySelectorAll("[data-action]").forEach((el) => el.removeAttribute("data-action"));
+        grid.querySelector(`[data-preview-host="${num}"]`).appendChild(c);
+      });
+      grid.querySelectorAll("[data-jump-screen]").forEach((col) => col.addEventListener("click", () => {
+        toggleOverviewMode(false);
+        goToScreen(Number(col.dataset.jumpScreen));
+      }));
+    }
+    function toggleOverviewMode(force) {
+      state.overviewMode = typeof force === "boolean" ? force : !state.overviewMode;
+      $("stageSingle").classList.toggle("hidden", state.overviewMode);
+      $("desktopSidebar").classList.toggle("hidden", state.overviewMode || !prefs.auth.loggedIn || state.currentScreen === 0);
+      $("toggleOverviewBtn").classList.toggle("active", state.overviewMode);
+      $("overviewBtnText").textContent = state.overviewMode ? "Mode Interaktif" : "Lihat Semua Layar";
+      if (state.overviewMode) renderOverviewGrid(); else $("stageOverview").classList.remove("visible");
+    }
+
+    function renderAll() {
+      renderNav();
+      renderScreen1();
+      renderScreen2();
+      renderScreen3();
+      renderScreen4();
+      renderScreen5();
+      renderScreen6();
+      renderScreen7();
+      if (state.currentScreen === 8) renderScreen8();
+      if (state.overviewMode) renderOverviewGrid();
+    }
+
+    function applySettings() {
+      const s = prefs.settings;
+      document.documentElement.dataset.accent = ACCENTS[s.accent] ? s.accent : "blue";
+      document.documentElement.dataset.text = s.textSize === "large" ? "large" : "normal";
+      $("metaThemeColor").setAttribute("content", (ACCENTS[s.accent] || ACCENTS.blue).color);
+    }
+
+    /* =========================================================
+       Sheets: category detail, legend, month picker, categories
+       ========================================================= */
+    function openCategoryDetail(catId) {
+      const c = getCat(catId);
+      const a = state.allocations[catId] || 0;
+      const sp = getSpentByCategory(catId);
+      const rem = a - sp;
+      const rp = remainPct(a, sp);
+      openSheet(`
+        <div style="display:flex;align-items:center;gap:11px;">
+          <span class="cat-chip" style="--cat:${c.color}">${catIconSvg(c.icon)}</span>
+          <div><div class="sheet-title" style="margin:0;">${esc(c.name)}</div><div class="sheet-sub" style="margin:0;">${getPeriodLabel()}</div></div>
+        </div>
+        <div class="detail-grid">
+          <div class="detail-box"><div class="l">Anggaran</div><div class="v">${formatRp(a)}</div></div>
+          <div class="detail-box"><div class="l">Terpakai</div><div class="v">${formatRp(sp)}</div></div>
+          <div class="detail-box" style="background:${a ? levelBg(rp) : "var(--surface-2)"}"><div class="l">Sisa</div><div class="v" style="color:${a ? levelText(rp) : "inherit"}">${formatRp(rem)}</div></div>
+        </div>
+        <div class="bar" style="height:10px;"><div class="bar-fill" style="width:${a ? rp : 0}%;background:${levelColor(rp, a > 0)}"></div></div>
+        <div class="field-hint" style="margin:6px 0 14px;">Sisa ${rp}% dari anggaran kategori ini.</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button class="btn-primary" data-action="sheet-add-expense" data-id="${esc(catId)}">${ui("plus", 16)} Catat Pengeluaran ${esc(c.name)}</button>
+          <button class="btn-secondary" data-action="adjust-for" data-id="${esc(catId)}">${ui("swap", 16)} Tambah Dana dari Kategori Lain</button>
+          <button class="btn-secondary" style="border-color:transparent;color:var(--ink-muted);" data-action="sheet-close">Tutup</button>
+        </div>`);
+    }
+    function openLegend() {
+      openSheet(`
+        <div class="sheet-title">Arti angka & warna</div>
+        <div class="sheet-sub"><strong>Anggaran</strong> = dana yang kamu alokasikan. <strong>Terpakai</strong> = total pengeluaran sampai hari ini. <strong>Sisa</strong> = Anggaran − Terpakai. Persentase di bar adalah <strong>persen sisa</strong>.</div>
+        <div class="legend-table">
+          <div class="legend-line"><span class="legend-swatch" style="background:var(--green)"></span> Sisa 70–100%: aman</div>
+          <div class="legend-line"><span class="legend-swatch" style="background:var(--yellow)"></span> Sisa 40–69%: mulai hati-hati</div>
+          <div class="legend-line"><span class="legend-swatch" style="background:var(--red)"></span> Sisa 0–39%: hampir habis</div>
+        </div>
+        <div class="sheet-actions"><button class="btn-primary" data-action="sheet-close">Mengerti</button></div>`);
+    }
+    function openMonthPicker() {
+      const cur = MONTHS[state.monthIndex] || MONTHS[CURRENT_MONTH_INDEX];
+      openSheet(`
+        <div class="sheet-title">Pilih Periode</div>
+        <div class="sheet-sub">Pilih bulan dan tahun (${YEAR_START}–${YEAR_END}) untuk melihat ringkasan dan riwayat.</div>
+        <div class="picker-row">
+          <div class="input-wrap select-wrap">
+            <select class="select-native" id="pickerMonthSelect" aria-label="Pilih bulan">
+              ${MONTH_NAMES.map((name, m) => `<option value="${m}" ${m === cur.m ? "selected" : ""}>${name}${cur.y === TODAY.getFullYear() && m === TODAY.getMonth() ? " (bulan ini)" : ""}</option>`).join("")}
+            </select>
+            <span class="select-chevron">${ui("chevD", 16)}</span>
+          </div>
+          <div class="input-wrap select-wrap">
+            <select class="select-native" id="pickerYearSelect" aria-label="Pilih tahun">
+              ${YEARS.map((y) => `<option value="${y}" ${y === cur.y ? "selected" : ""}>${y}</option>`).join("")}
+            </select>
+            <span class="select-chevron">${ui("chevD", 16)}</span>
+          </div>
+        </div>
+        <div class="month-grid" id="pickerMonthGrid"></div>
+        <div class="sheet-actions">
+          <button type="button" class="btn-secondary" data-action="go-current-month">Bulan Ini</button>
+          <button type="button" class="btn-primary" data-action="apply-month-picker">Terapkan</button>
+        </div>`, { type: "month-picker", year: cur.y, month: cur.m });
+      renderMonthPickerGrid();
+    }
+    function renderMonthPickerGrid() {
+      const grid = $("pickerMonthGrid");
+      const mSel = $("pickerMonthSelect");
+      if (!grid || !sheetCtx || sheetCtx.type !== "month-picker") return;
+      const y = Number(sheetCtx.year);
+      const mActive = Number(sheetCtx.month);
+      if (mSel) {
+        mSel.innerHTML = MONTH_NAMES.map((name, m) => `<option value="${m}" ${m === mActive ? "selected" : ""}>${name}${y === TODAY.getFullYear() && m === TODAY.getMonth() ? " (bulan ini)" : ""}</option>`).join("");
+      }
+      grid.innerHTML = MONTH_SHORT.map((s, m) => {
+        const isActive = m === mActive;
+        const isToday = y === TODAY.getFullYear() && m === TODAY.getMonth();
+        return `<button type="button" class="month-pill ${isActive ? "active" : ""} ${isToday ? "today" : ""}" data-action="pick-month-grid" data-m="${m}">${s}</button>`;
+      }).join("");
+    }
+    function openCategoryEditor(catId, ctxName) {
+      const existing = catId ? prefs.customCategories.find((c) => c.id === catId) : null;
+      const usedColors = allCategories().map((c) => c.color);
+      const draft = existing ? { ...existing } : { name: "", icon: "lainnya", color: COLOR_CHOICES.find((c) => !usedColors.includes(c)) || COLOR_CHOICES[0] };
+      openSheet(`
+        <div class="sheet-title">${existing ? "Edit Kategori" : "Kategori Baru"}</div>
+        <div class="sheet-sub">Pilih nama, ikon, dan warna untuk kategorimu.</div>
+        <div class="cat-preview"><span class="cat-chip" id="catPreviewChip" style="--cat:${draft.color}">${catIconSvg(draft.icon)}</span><span id="catPreviewName">${esc(draft.name || "Nama kategori")}</span></div>
+        <div class="field-group">
+          <label class="field-label" for="catNameInput">Nama kategori</label>
+          <div class="input-wrap"><input class="input" id="catNameInput" maxlength="24" placeholder="mis. Kos, Skincare, Pulsa" value="${esc(draft.name)}" /></div>
+          <div class="inline-error" id="catError"></div>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Ikon</span>
+          <div class="icon-grid">${Object.keys(CAT_ICONS).map((k) => `<button class="icon-opt ${draft.icon === k ? "active" : ""}" data-action="pick-icon" data-icon-key="${k}" title="${CAT_ICON_LABELS[k]}" aria-label="Ikon ${CAT_ICON_LABELS[k]}">${catIconSvg(k, 18)}</button>`).join("")}</div>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Warna</span>
+          <div class="swatches">${COLOR_CHOICES.map((c) => `<button class="swatch ${draft.color === c ? "active" : ""}" style="background:${c}" data-action="pick-color" data-c="${c}" aria-label="Warna ${c}">${draft.color === c ? ui("check", 14, 3) : ""}</button>`).join("")}</div>
+        </div>
+        <div class="sheet-actions">
+          ${existing ? `<button class="btn-secondary btn-danger-ghost" data-action="delete-cat" style="width:auto;padding:0 14px;" aria-label="Hapus kategori">${ui("trash", 16)}</button>` : ""}
+          <button class="btn-secondary" data-action="sheet-close">Batal</button>
+          <button class="btn-primary" data-action="save-cat">Simpan</button>
+        </div>`, { type: "cat-editor", catId: existing ? existing.id : null, ctx: ctxName, draft });
+      setTimeout(() => { const i = $("catNameInput"); if (i && !existing) i.focus(); }, 60);
+    }
+    function refreshCatEditorPreview() {
+      if (!sheetCtx || sheetCtx.type !== "cat-editor") return;
+      const d = sheetCtx.draft;
+      const chip = $("catPreviewChip");
+      chip.style.setProperty("--cat", d.color);
+      chip.innerHTML = catIconSvg(d.icon);
+      $("catPreviewName").textContent = d.name || "Nama kategori";
+      $("sheetContent").querySelectorAll(".icon-opt").forEach((b) => b.classList.toggle("active", b.dataset.iconKey === d.icon));
+      $("sheetContent").querySelectorAll('[data-action="pick-color"]').forEach((b) => {
+        const on = b.dataset.c === d.color;
+        b.classList.toggle("active", on);
+        b.innerHTML = on ? ui("check", 14, 3) : "";
+      });
+    }
+    function saveCategory() {
+      const ctx = sheetCtx;
+      const d = ctx.draft;
+      const name = ($("catNameInput").value || "").trim();
+      const err = $("catError");
+      if (!name) { err.textContent = "Nama kategori wajib diisi."; err.classList.add("visible"); return; }
+      const dup = allCategories().some((c) => c.name.toLowerCase() === name.toLowerCase() && c.id !== ctx.catId);
+      if (dup) { err.textContent = "Nama kategori sudah dipakai."; err.classList.add("visible"); return; }
+      if (ctx.catId) {
+        const c = prefs.customCategories.find((x) => x.id === ctx.catId);
+        c.name = name; c.icon = d.icon; c.color = d.color;
+        addLog("edit", "Kategori diubah", `${name}: ikon ${CAT_ICON_LABELS[d.icon]}, warna diperbarui`);
+        showToast(`Kategori ${name} diperbarui`);
+      } else {
+        const id = "c_" + Date.now().toString(36);
+        prefs.customCategories.push({ id, name, icon: d.icon, color: d.color, builtin: false });
+        if (!state.selectedSetupIds.includes(id)) state.selectedSetupIds.push(id);
+        if (ctx.ctx === "alloc" && !state.activeAllocIds.includes(id)) {
+          state.activeAllocIds.push(id);
+          state.allocations[id] = 0;
+        }
+        addLog("plus", "Kategori baru ditambahkan", `${name} (${CAT_ICON_LABELS[d.icon]})`);
+        showToast(`Kategori ${name} ditambahkan`);
+      }
+      savePrefs();
+      saveData();
+      const reopenManager = ctx.ctx === "manager";
+      closeSheet();
+      renderAll();
+      if (reopenManager) openCategoryManager();
+    }
+    function deleteCategory() {
+      const ctx = sheetCtx;
+      const id = ctx.catId;
+      const c = getCat(id);
+      if (state.expenses.some((x) => x.catId === id)) {
+        const err = $("catError");
+        err.textContent = "Kategori ini sudah punya transaksi, jadi tidak bisa dihapus.";
+        err.classList.add("visible");
+        return;
+      }
+      prefs.customCategories = prefs.customCategories.filter((x) => x.id !== id);
+      state.selectedSetupIds = state.selectedSetupIds.filter((x) => x !== id);
+      state.activeAllocIds = state.activeAllocIds.filter((x) => x !== id);
+      delete state.allocations[id];
+      savePrefs();
+      saveData();
+      addLog("trash", "Kategori dihapus", c.name);
+      const reopenManager = ctx.ctx === "manager";
+      closeSheet();
+      renderAll();
+      showToast(`Kategori ${c.name} dihapus`);
+      if (reopenManager) openCategoryManager();
+    }
+    function openCategoryManager() {
+      openSheet(`
+        <div class="sheet-title">Kelola Kategori</div>
+        <div class="sheet-sub">Kategori bawaan tidak bisa diubah. Kategori custom bisa diedit atau dihapus.</div>
+        ${allCategories().map((c) => `<div class="manager-row">
+          <span class="cat-chip sm" style="--cat:${c.color}">${catIconSvg(c.icon, 15)}</span>
+          <span class="n">${esc(c.name)}</span>
+          ${c.builtin ? '<span class="field-hint" style="margin:0;">Bawaan</span>' : `<button class="icon-btn sm" data-action="edit-cat" data-id="${esc(c.id)}" aria-label="Edit ${esc(c.name)}">${ui("edit", 16)}</button>`}
+        </div>`).join("")}
+        <button class="btn-dashed" data-action="new-cat" data-ctx="manager">${ui("plus", 16)} Kategori Baru</button>
+        <div class="sheet-actions"><button class="btn-secondary" data-action="sheet-close">Tutup</button></div>`);
+    }
+
+    /* =========================================================
+       Actions
+       ========================================================= */
+    function openCarryoverSheet() {
+      const cur = Number(state.manualCarryover) || 0;
+      openSheet(`
+        <div class="sheet-title">Masukkan Sisa Bulan Lalu</div>
+        <div class="sheet-sub">Tambahkan nominal sisa dana dari bulan sebelumnya untuk akun <strong>@${esc(prefs.auth.username || "user")}</strong>. Nilai ini tersimpan khusus untuk akun ini.</div>
+        <div class="field-group">
+          <label class="field-label" for="carryoverInput">Sisa Dana Bulan Lalu</label>
+          <div class="input-wrap"><span class="adorn">Rp</span><input class="input input-money" id="carryoverInput" inputmode="numeric" autocomplete="off" placeholder="0" value="${cur ? formatNum(cur) : ""}" /></div>
+          <div class="field-hint">Boleh diketik 500000, 500.000, atau 500rb. Isi 0 untuk mengosongkan.</div>
+        </div>
+        <div class="sheet-actions">
+          <button type="button" class="btn-secondary" data-action="sheet-close">Batal</button>
+          <button type="button" class="btn-primary" data-action="save-carryover">Simpan</button>
+        </div>`, { type: "carryover" });
+      setTimeout(() => { const i = $("carryoverInput"); if (i) { i.focus(); i.select(); } }, 60);
+    }
+    function saveCarryover() {
+      const val = parseRp($("carryoverInput").value);
+      const before = Number(state.manualCarryover) || 0;
+      state.manualCarryover = val;
+      if (before !== val) {
+        addLog("wallet", "Sisa bulan lalu diperbarui", `${formatRp(before)} → ${formatRp(val)}`);
+      }
+      saveData();
+      closeSheet();
+      renderAll();
+      showToast(val > 0 ? `Sisa bulan lalu disimpan: ${formatRp(val)}` : "Sisa bulan lalu diatur ke Rp 0");
+    }
+
+    function doLogin(e) {
+      e.preventDefault();
+      const u = $("loginUser").value.trim();
+      const p = $("loginPass").value;
+      const err = $("loginError");
+      if (!u || !p) {
+        err.textContent = !u && !p ? "Isi username dan password (bebas, mode demo)." : !u ? "Isi username terlebih dahulu." : "Isi password terlebih dahulu.";
+        err.classList.add("visible");
+        return;
+      }
+      err.classList.remove("visible");
+      const saved = loadSavedData(u);
+      const isExistingAccount = Boolean(saved);
+      prefs.auth = { loggedIn: true, username: u };
+      prefs.settings = isExistingAccount && saved.settings
+        ? { ...clone(DEFAULT_PREFS.settings), ...saved.settings }
+        : { ...clone(DEFAULT_PREFS.settings), displayName: u, accent: "blue" };
+      if (!prefs.settings.displayName) prefs.settings.displayName = u;
+      prefs.customCategories = isExistingAccount && Array.isArray(saved.customCategories)
+        ? saved.customCategories
+        : [];
+      savePrefs();
+      applySettings();
+      // Load this specific account's data: same account keeps carryover/categories/theme, new account resets to defaults
+      state = createInitialState(true, u);
+      saveData();
+      $("loginPass").value = "";
+      state.history = [];
+      goToScreen(state.activeAllocIds.length && state.totalBudget ? 3 : 1, { pushHistory: false });
+      showToast(isExistingAccount ? `Selamat datang kembali, ${prefs.settings.displayName}!` : `Akun baru siap: ${prefs.settings.displayName}`);
+      if (!prefs.settings.onboardingDone) openOnboarding();
+    }
+    function doLogout() {
+      saveData();
+      prefs = clone(DEFAULT_PREFS);
+      savePrefs();
+      applySettings();
+      state.history = [];
+      $("loginUser").value = "";
+      goToScreen(0, { pushHistory: false });
+      showToast("Kamu sudah keluar.");
+    }
+
+    function s1Next() {
+      const val = parseRp($("totalBudgetInput").value);
+      state.totalBudget = val;
+      const err = $("s1Error");
+      if (val <= 0) {
+        err.textContent = "Masukkan total dana bulanan lebih dari Rp 0.";
+        err.classList.add("visible");
+        return;
+      }
+      if (!state.selectedSetupIds.length) {
+        err.textContent = "Pilih minimal 1 kategori.";
+        err.classList.add("visible");
+        return;
+      }
+      err.classList.remove("visible");
+      const order = allCategories().map((c) => c.id);
+      state.activeAllocIds = order.filter((id) => state.selectedSetupIds.includes(id));
+      state.activeAllocIds.forEach((id) => { if (state.allocations[id] == null) state.allocations[id] = 0; });
+      state.budgetsByMonth[monthKey(CURRENT_MONTH_INDEX)] = val;
+      saveData();
+      goToScreen(2);
+    }
+
+    function s2Save() {
+      const total = state.totalBudget;
+      const alloc = getTotalAllocated();
+      const err = $("s2Error");
+      if (!total) { goToScreen(1); return; }
+      if (alloc !== total) {
+        err.textContent = alloc < total ? `Masih ada ${formatRp(total - alloc)} yang belum dialokasikan.` : `Alokasi melebihi dana sebesar ${formatRp(alloc - total)}.`;
+        err.classList.add("visible");
+        showToast("Total alokasi harus sama dengan total dana.");
+        return;
+      }
+      err.classList.remove("visible");
+
+      const changes = [];
+      const ids = new Set([...Object.keys(state.savedAllocations), ...state.activeAllocIds]);
+      ids.forEach((id) => {
+        const before = state.savedAllocations[id] || 0;
+        const after = state.activeAllocIds.includes(id) ? (state.allocations[id] || 0) : 0;
+        if (before !== after) changes.push(`${getCat(id).name}: ${formatRp(before)} → ${formatRp(after)}`);
+      });
+      if (changes.length) addLog("pie", "Alokasi disimpan", changes.join(" · "));
+      state.savedAllocations = {};
+      state.activeAllocIds.forEach((id) => { state.savedAllocations[id] = state.allocations[id] || 0; });
+      state.budgetsByMonth[monthKey(CURRENT_MONTH_INDEX)] = total;
+      saveData();
+
+      goToScreen(3);
+      showToast("Alokasi anggaran disimpan!");
+    }
+
+    function s4Save() {
+      const amtEl = $("expenseAmountInput");
+      const amount = parseRp(amtEl.value);
+      const isInc = state.txType === "income";
+      const catId = $("expenseCategorySelect").value;
+      const date = $("expenseDatePicker").value;
+      const err = $("s4Error");
+      const fail = (msg) => { err.textContent = msg; err.classList.add("visible"); };
+      if (amount <= 0) return fail(isInc ? "Masukkan jumlah pemasukan lebih dari Rp 0." : "Masukkan jumlah pengeluaran lebih dari Rp 0.");
+      if (!isInc && !catId) return fail("Pilih kategori pengeluaran.");
+      if (!date) return fail("Pilih tanggal (bisa klik \"Hari ini\").");
+      if (date > TODAY_ISO) return fail("Tanggal tidak boleh di masa depan.");
+      err.classList.remove("visible");
+      const note = $("expenseNoteInput").value.trim();
+
+      if (isInc) {
+        state.incomes.push({ id: "inc_" + Date.now().toString(36), amount, date, note: note || "Pemasukan", createdAt: Date.now() });
+        addLog("plus", "Pemasukan dicatat", `+${formatRp(amount)} · ${formatShortDate(date)}${note ? ` · ${note}` : ""}`);
+      } else {
+        state.expenses.push({ id: "tx_" + Date.now().toString(36), catId, amount, date, note, createdAt: Date.now() });
+        addLog("plus", "Pengeluaran dicatat", `${getCat(catId).name} · ${formatRp(amount)} · ${formatShortDate(date)}${note ? ` · ${note}` : ""}`);
+      }
+      saveData();
+      amtEl.value = "";
+      $("expenseNoteInput").value = "";
+      const [ps, pe] = getPeriodRange(CURRENT_MONTH_INDEX);
+      if (date >= ps && date <= pe) state.monthIndex = CURRENT_MONTH_INDEX;
+      goToScreen(3);
+      showToast(isInc ? `Pemasukan ${formatRp(amount)} ditambahkan` : `${formatRp(amount)} dicatat ke ${getCat(catId).name}`);
+    }
+
+    function s5Apply() {
+      const f = $("adjFromSelect").value, t = $("adjToSelect").value;
+      const amount = parseRp($("adjAmountInput").value);
+      const err = $("s5Error");
+      const fail = (msg) => { err.textContent = msg; err.classList.add("visible"); };
+      if (!f || !t) return fail("Pilih kategori asal dan tujuan terlebih dahulu.");
+      if (f === t) return fail("Kategori asal dan tujuan harus berbeda.");
+      if (amount <= 0) return fail("Masukkan jumlah dana yang ingin dipindahkan.");
+      const avail = getCategoryRemaining(f);
+      if (amount > avail) return fail(`Sisa dana ${getCat(f).name} hanya ${formatRp(avail)}.`);
+      err.classList.remove("visible");
+      const fb = state.allocations[f] || 0, tb = state.allocations[t] || 0;
+      state.allocations[f] = fb - amount;
+      state.allocations[t] = tb + amount;
+      state.savedAllocations[f] = state.allocations[f];
+      state.savedAllocations[t] = state.allocations[t];
+      addLog("swap", "Pindah dana", `${formatRp(amount)} dari ${getCat(f).name} ke ${getCat(t).name} (${getCat(f).name}: ${formatRp(fb)} → ${formatRp(fb - amount)} · ${getCat(t).name}: ${formatRp(tb)} → ${formatRp(tb + amount)})`);
+      saveData();
+      $("adjAmountInput").value = "";
+      state.adjustFrom = ""; state.adjustTo = "";
+      goToScreen(3);
+      showToast(`${formatRp(amount)} dipindahkan: ${getCat(f).name} → ${getCat(t).name}`);
+    }
+
+    function adjustFor(catId) {
+      state.adjustTo = catId;
+      const donor = state.activeAllocIds.filter((id) => id !== catId).sort((a, b) => getCategoryRemaining(b) - getCategoryRemaining(a))[0];
+      state.adjustFrom = donor || "";
+      goToScreen(5);
+    }
+
+    function resetSimulation() {
+      try { localStorage.removeItem(dataKey(prefs.auth.username)); } catch (_) { /* noop */ }
+      state = createInitialState(false, prefs.auth.username);
+      clearForms();
+      goToScreen(prefs.auth.loggedIn ? 1 : 0, { pushHistory: false });
+      showToast("Simulasi akun ini direset.");
+    }
+    function clearForms() {
+      $("totalBudgetInput").value = "";
+      $("expenseAmountInput").value = "";
+      $("expenseNoteInput").value = "";
+      $("expenseDatePicker").value = TODAY_ISO;
+      $("adjAmountInput").value = "";
+      phone.querySelectorAll(".inline-error").forEach((el) => el.classList.remove("visible"));
+    }
+
+    function handleAction(btn, e) {
+      const a = btn.dataset.action;
+      const id = btn.dataset.id;
+      switch (a) {
+        case "go": goToScreen(Number(btn.dataset.to)); break;
+        case "back": goBack(3); break;
+        case "back-s2": goBack(1); break;
+        case "back-s1": if (state.history.length) goBack(3); else showToast("Ini langkah pertama (1/5)."); break;
+        case "go-income": state.txType = "income"; goToScreen(4); break;
+        case "go-expense": state.txType = "expense"; goToScreen(4); break;
+        case "set-tx-type": state.txType = btn.dataset.type === "income" ? "income" : "expense"; $("s4Error").classList.remove("visible"); renderScreen4(); break;
+        case "toggle-pass": {
+          const p = $("loginPass");
+          const show = p.type === "password";
+          p.type = show ? "text" : "password";
+          btn.innerHTML = ui(show ? "eyeOff" : "eye", 18);
+          btn.setAttribute("aria-label", show ? "Sembunyikan password" : "Tampilkan password");
+          break;
+        }
+        case "toggle-setup-cat":
+          if (state.selectedSetupIds.includes(id)) state.selectedSetupIds = state.selectedSetupIds.filter((x) => x !== id);
+          else state.selectedSetupIds.push(id);
+          $("s1Error").classList.remove("visible");
+          renderScreen1();
+          break;
+        case "new-cat": openCategoryEditor(null, btn.dataset.ctx); break;
+        case "edit-cat": openCategoryEditor(id, btn.dataset.ctx || "manager"); break;
+        case "pick-icon": sheetCtx.draft.icon = btn.dataset.iconKey; refreshCatEditorPreview(); break;
+        case "pick-color": sheetCtx.draft.color = btn.dataset.c; refreshCatEditorPreview(); break;
+        case "save-cat": saveCategory(); break;
+        case "delete-cat": deleteCategory(); break;
+        case "open-cat-manager": openCategoryManager(); break;
+        case "s1-next": s1Next(); break;
+        case "set-alloc-mode": state.allocMode = btn.dataset.mode; renderScreen2(); break;
+        case "set-step": state.stepSize = Number(btn.dataset.step); renderScreen2(); break;
+        case "alloc-step": {
+          const dir = Number(btn.dataset.dir);
+          const step = state.allocMode === "pct" ? Math.round(state.totalBudget * 0.05) : state.stepSize;
+          state.allocations[id] = Math.max(0, (state.allocations[id] || 0) + dir * step);
+          syncAllocInput(id);
+          $("s2Error").classList.remove("visible");
+          updateAllocSummary();
+          break;
+        }
+        case "alloc-fill": {
+          const diff = state.totalBudget - getTotalAllocated();
+          if (diff > 0) { state.allocations[id] = (state.allocations[id] || 0) + diff; syncAllocInput(id); updateAllocSummary(); }
+          break;
+        }
+        case "alloc-add-cat":
+          if (!state.activeAllocIds.includes(id)) { state.activeAllocIds.push(id); state.allocations[id] = state.allocations[id] || 0; }
+          if (!state.selectedSetupIds.includes(id)) state.selectedSetupIds.push(id);
+          renderScreen2();
+          break;
+        case "alloc-add-all":
+          allCategories().forEach((c) => {
+            if (!state.activeAllocIds.includes(c.id)) { state.activeAllocIds.push(c.id); state.allocations[c.id] = state.allocations[c.id] || 0; }
+            if (!state.selectedSetupIds.includes(c.id)) state.selectedSetupIds.push(c.id);
+          });
+          renderScreen2();
+          break;
+        case "s2-save": s2Save(); break;
+        case "month-prev":
+          if (state.monthIndex > 0) { state.monthIndex--; renderAll(); } else showToast("Periode paling awal.");
+          break;
+        case "month-next":
+          if (state.monthIndex < MONTHS.length - 1) { state.monthIndex++; renderAll(); } else showToast("Periode paling akhir.");
+          break;
+        case "open-month-picker": openMonthPicker(); break;
+        case "pick-month": state.monthIndex = Number(btn.dataset.idx); closeSheet(); renderAll(); showToast(`Menampilkan ${MONTHS[state.monthIndex].label}`); break;
+        case "pick-month-grid":
+          if (sheetCtx && sheetCtx.type === "month-picker") {
+            sheetCtx.month = Number(btn.dataset.m);
+            renderMonthPickerGrid();
+          }
+          break;
+        case "apply-month-picker":
+          if (sheetCtx && sheetCtx.type === "month-picker") {
+            state.monthIndex = findMonthIndex(Number(sheetCtx.year), Number(sheetCtx.month));
+            closeSheet();
+            renderAll();
+            showToast(`Menampilkan ${MONTHS[state.monthIndex].label}`);
+          }
+          break;
+        case "go-current-month":
+          state.monthIndex = CURRENT_MONTH_INDEX;
+          closeSheet();
+          renderAll();
+          showToast(`Menampilkan ${MONTHS[state.monthIndex].label}`);
+          break;
+        case "cat-detail":
+          openCategoryDetail(id);
+          break;
+        case "open-legend": openLegend(); break;
+        case "sheet-close": closeSheet(); break;
+        case "sheet-add-expense": state.txType = "expense"; state.expensePreset = id; goToScreen(4); break;
+        case "adjust-for": adjustFor(id); break;
+        case "open-date": openDatePicker(); break;
+        case "date-today": $("expenseDatePicker").value = TODAY_ISO; updateDateHint(); break;
+        case "date-yesterday": $("expenseDatePicker").value = YESTERDAY_ISO; updateDateHint(); break;
+        case "s4-save": s4Save(); break;
+        case "adj-step": {
+          const inp = $("adjAmountInput");
+          const v = Math.max(0, parseRp(inp.value) + Number(btn.dataset.dir) * 50000);
+          inp.value = v ? formatNum(v) : "";
+          $("s5Error").classList.remove("visible");
+          updateAdjustPreview();
+          break;
+        }
+        case "adj-swap": {
+          const f = $("adjFromSelect").value, t = $("adjToSelect").value;
+          state.adjustFrom = t; state.adjustTo = f;
+          renderScreen5();
+          break;
+        }
+        case "s5-apply": s5Apply(); break;
+        case "open-carryover": openCarryoverSheet(); break;
+        case "save-carryover": saveCarryover(); break;
+        case "report-chart": state.reportChart = btn.dataset.chart === "income" ? "income" : "expense"; state.reportFilter = null; renderScreen6(); break;
+        case "report-tab": state.reportTab = btn.dataset.tab; renderScreen6(); break;
+        case "report-filter": state.reportFilter = id && state.reportFilter !== id ? id : null; state.reportTab = "tx"; renderScreen6(); break;
+        case "del-tx": {
+          const tx = state.expenses.find((x) => x.id === id);
+          if (!tx) break;
+          state.expenses = state.expenses.filter((x) => x.id !== id);
+          addLog("trash", "Transaksi dihapus", `${getCat(tx.catId).name} · ${formatRp(tx.amount)} · ${formatShortDate(tx.date)}`);
+          saveData();
+          showToast("Transaksi dihapus.");
+          renderAll();
+          break;
+        }
+        case "del-income": {
+          const inc = state.incomes.find((x) => x.id === id);
+          if (!inc) break;
+          state.incomes = state.incomes.filter((x) => x.id !== id);
+          addLog("trash", "Pemasukan dihapus", `${inc.note || "Pemasukan"} · +${formatRp(inc.amount)} · ${formatShortDate(inc.date)}`);
+          saveData();
+          showToast("Pemasukan dihapus.");
+          renderAll();
+          break;
+        }
+        case "show-onboarding": openOnboarding(); break;
+        case "ob-next":
+          if (state.obIndex < OB_SLIDES.length - 1) { state.obIndex++; renderOnboarding(); } else closeOnboarding();
+          break;
+        case "ob-prev": if (state.obIndex > 0) { state.obIndex--; renderOnboarding(); } break;
+        case "ob-skip": closeOnboarding(); break;
+        case "set-avatar-color": settingsDraft.avatarColor = btn.dataset.c; renderScreen8(); break;
+        case "set-accent":
+          settingsDraft.accent = btn.dataset.a;
+          document.documentElement.dataset.accent = btn.dataset.a;
+          $("metaThemeColor").setAttribute("content", (ACCENTS[btn.dataset.a] || ACCENTS.blue).color);
+          renderScreen8();
+          break;
+        case "set-text-size":
+          settingsDraft.textSize = btn.dataset.v;
+          document.documentElement.dataset.text = btn.dataset.v;
+          renderScreen8();
+          break;
+        case "save-settings": {
+          const uname = ($("setUsername").value || "").trim();
+          settingsDraft.displayName = ($("setName").value || "").trim();
+          settingsDraft.periodStartDay = Number($("setPeriod").value) || 1;
+          prefs.settings = { ...prefs.settings, ...settingsDraft };
+          if (uname) prefs.auth.username = uname;
+          savePrefs();
+          saveData();
+          applySettings();
+          goToScreen(7);
+          showToast("Pengaturan disimpan.");
+          break;
+        }
+        case "reset-sim": resetSimulation(); break;
+        case "logout": doLogout(); break;
+        default: break;
+      }
+    }
+
+    /* =========================================================
+       Event wiring
+       ========================================================= */
+    function setupEvents() {
+      phone.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-action]");
+        if (!btn || !phone.contains(btn)) return;
+        if (btn.getAttribute("type") === "submit") return;
+        handleAction(btn, e);
+      });
+      $("desktopSidebar").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-action]");
+        if (!btn) return;
+        handleAction(btn, e);
+      });
+      $("toggleLayoutBtn").addEventListener("click", () => {
+        state.forceMobile = !state.forceMobile;
+        document.body.classList.toggle("force-mobile", state.forceMobile);
+        $("layoutBtnText").textContent = state.forceMobile ? "Tampilan Desktop" : "Preview Mobile";
+        $("toggleLayoutBtn").classList.toggle("active", state.forceMobile);
+      });
+      $("sheetBackdrop").addEventListener("click", (e) => { if (e.target.id === "sheetBackdrop") closeSheet(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+      $("loginForm").addEventListener("submit", doLogin);
+
+      phone.addEventListener("input", (e) => {
+        const el = e.target;
+        if (el.id === "totalBudgetInput") { state.totalBudget = liveMoney(el, e); $("s1Error").classList.remove("visible"); }
+        else if (el.dataset.allocInput) {
+          const id = el.dataset.allocInput;
+          if (state.allocMode === "rp") state.allocations[id] = liveMoney(el, e);
+          else {
+            let p = parseFloat(el.value.replace(/[^\d.,]/g, "").replace(",", ".")) || 0;
+            if (p > 100) { p = 100; el.value = "100"; }
+            state.allocations[id] = Math.round((state.totalBudget * p) / 100);
+          }
+          $("s2Error").classList.remove("visible");
+          updateAllocSummary();
+        }
+        else if (el.id === "expenseAmountInput") { liveMoney(el, e); $("s4Error").classList.remove("visible"); }
+        else if (el.id === "adjAmountInput") { liveMoney(el, e); $("s5Error").classList.remove("visible"); updateAdjustPreview(); }
+        else if (el.id === "carryoverInput") { liveMoney(el, e); }
+        else if (el.id === "catNameInput" && sheetCtx) { sheetCtx.draft.name = el.value; $("catError").classList.remove("visible"); refreshCatEditorPreview(); }
+        else if (el.id === "setName" && settingsDraft) {
+          settingsDraft.displayName = el.value;
+          const av = $("setAvatarPreview"); if (av) av.textContent = initials(el.value || prefs.auth.username || "P");
+        }
+        else if (el.id === "loginUser" || el.id === "loginPass") $("loginError").classList.remove("visible");
+      });
+      phone.addEventListener("focusin", (e) => {
+        const el = e.target;
+        if (el.matches("[data-money], [data-alloc-input]")) setTimeout(() => { try { el.select(); } catch (_) { /* noop */ } }, 0);
+      });
+      phone.addEventListener("focusout", (e) => {
+        const el = e.target;
+        if (el.dataset && el.dataset.allocInput) el.value = allocDisplayValue(el.dataset.allocInput);
+      });
+      phone.addEventListener("change", (e) => {
+        const el = e.target;
+        if (el.id === "expenseCategorySelect") { setChip($("expenseCategoryIcon"), el.value); $("s4Error").classList.remove("visible"); }
+        else if (el.id === "expenseDatePicker") { updateDateHint(); $("s4Error").classList.remove("visible"); }
+        else if (el.id === "adjFromSelect") { state.adjustFrom = el.value; $("s5Error").classList.remove("visible"); updateAdjustPreview(); }
+        else if (el.id === "adjToSelect") { state.adjustTo = el.value; $("s5Error").classList.remove("visible"); updateAdjustPreview(); }
+        else if (el.id === "setPeriod" && settingsDraft) settingsDraft.periodStartDay = Number(el.value) || 1;
+        else if (el.id === "pickerYearSelect" && sheetCtx && sheetCtx.type === "month-picker") {
+          sheetCtx.year = Number(el.value);
+          renderMonthPickerGrid();
+        }
+        else if (el.id === "pickerMonthSelect" && sheetCtx && sheetCtx.type === "month-picker") {
+          sheetCtx.month = Number(el.value);
+          renderMonthPickerGrid();
+        }
+      });
+
+      document.querySelectorAll("#stepPills .step-pill").forEach((p) => p.addEventListener("click", () => {
+        toggleOverviewMode(false);
+        const n = Number(p.dataset.goto);
+        if (n !== 0 && !prefs.auth.loggedIn) { goToScreen(0); showToast("Masuk dulu untuk membuka layar ini."); return; }
+        goToScreen(n);
+      }));
+      $("toggleOverviewBtn").addEventListener("click", () => toggleOverviewMode());
+      $("resetBtn").addEventListener("click", resetSimulation);
+    }
+
+    function tickClock() {
+      const d = new Date();
+      $("statusClock").textContent = `${d.getHours()}:${pad2(d.getMinutes())}`;
+    }
+
+    window.Pocketa = { parseRp, getState: () => state, getPrefs: () => prefs };
+
+    /* ---------- Boot ---------- */
+    hydrateStaticIcons();
+    applySettings();
+    setupEvents();
+    $("loginUser").value = prefs.auth.username || "";
+    $("expenseDatePicker").value = TODAY_ISO;
+    tickClock();
+    setInterval(tickClock, 30000);
+    goToScreen(state.currentScreen, { pushHistory: false });
+    if (prefs.auth.loggedIn && !prefs.settings.onboardingDone) openOnboarding();
+  })();
+  </script>
+</body>
+</html>
